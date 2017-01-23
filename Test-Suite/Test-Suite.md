@@ -1,1 +1,1 @@
-Write and record here a series of tests to conduct across each section of the app, to ensure everything works as expected and that there are no regressions. This should only detail the manual (integration) side of testing at the user interface level, rather than the programmed unit tests that sit alongside the code.
+Test suite for mobile is on the [main sussol wiki](http://wiki.sussol.net/doku.php/msupply:quality:test_framework:mobile_test_summary)

@@ -3,6 +3,24 @@
 ### Coding Conventions
 We follow the airbnb javascript and react style guides: https://github.com/airbnb/javascript
 
+### Modules
+We have a module for each distinct, encapsulated part of the app. Each has an index.js, containing exports for any of the classes or functions within the module that should be shared publicly outside of the module. This is a convention that Javascript sets out, and allows those classes/functions exported to be accessed simply by referring to the module name (directory name), e.g. ```import { formatStatus } from './utilities';```
+
+The index.js of each module is also the place to put contain named constants that are used throughout the app.
+
+We don't have any checks to assert that things deep within a module are not accessed, so we as developers need to enforce that only classes/functions/constants that are publicly exposed through the index.js are used outside of the module.
+
+### Styling
+Within each component (this includes pages), we have set up a convention that there is access to two different sets of styles, localStyles and globalStyles. We have been fairly loose (not a good thing) in how we have used the two, but a basic description of what we put in each follows.
+
+#### Local
+Local styles is a stylesheet at the bottom of a particular javascript file which specifies styles for the component in the same file. We use this stylesheet to hold on to styles that are needed by that component whether it is in the mSupply Mobile app or another app, though it may refer to globalStyles to be more specific.
+
+#### Global
+Global styles is a module (globalStyles) that contains exports for all the styling that is specific to the mSupply app as opposed to any other app. This includes colours, fonts, sizes, and specific layouts that may not be used by other apps. 
+
+The module is broken down into subfiles representing distinct parts of the app, e.g. buttonStyles, navigationStyles, etc.
+
 ## Authentication
 
 ## Database
@@ -52,8 +70,6 @@ Other than the root menu, each page in the app extends the generic page in the r
 #### First Use/Initial Sync
 
 #### Menu
-
-## Styling
 
 ## Settings
 Settings are kept in the realm database along with the rest of the data. However, they have a different interface to the database, so that a.) settings are easier to add, retrieve, and edit, and b.) we could swap out where they are kept but keep the interface if we wanted (encapsulation!) The repo (and npm package) that sussol maintains, [react-native-database](https://github.com/sussol/react-native-database), provides this settings interface. 

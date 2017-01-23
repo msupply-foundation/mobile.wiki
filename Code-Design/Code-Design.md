@@ -19,9 +19,18 @@ Local styles is a stylesheet at the bottom of a particular javascript file which
 #### Global
 Global styles is a module (globalStyles) that contains exports for all the styling that is specific to the mSupply app as opposed to any other app. This includes colours, fonts, sizes, and specific layouts that may not be used by other apps. 
 
-The module is broken down into subfiles representing distinct parts of the app, e.g. buttonStyles, navigationStyles, etc.
+The module is broken down into subfiles representing distinct parts of the app, e.g. buttonStyles, navigationStyles, etc. Anything that needs to be available to components should be exported in the index.js of the module.
 
 ## Authentication
+mSupply Mobile has two authentication phases - one to initially set up the specific tablet with sync site credentials that accompany every sync request, and a second to log in a specific user.
+
+#### Sync Authentication
+
+On the first use of a fresh app installation, a login screen is presented allowing the user (often a consultant) 
+to enter the URL of the mSupply server, the sync site name, and the sync site password. These details should have already been configured on the mSupply server, so that the sync site is ready to go (see [synchronisation](#synchronisation) for how to set this up.
+
+When the user has entered something in all three fields, the 'connect' button becomes enabled. When the user presses 'connect', the 
+
 
 ## Database
 

@@ -72,9 +72,12 @@ On the login page, there is also a Language button at the bottom left.
 
 ## Database
 
+
 #### Change Notifications
 
 ## Synchronisation
+![](images/sync-enabled.png)![](images/sync-error.png)
+
 
 ## Pages
 Other than the root menu, each page in the app extends the generic page in the react-native-generic-table-page npm package (which is [maintained by Sussol](https://github.com/sussol/react-native-generic-table-page)). Each page defines 
@@ -131,6 +134,8 @@ Other than the root menu, each page in the app extends the generic page in the r
 
 #### First Use/Initial Sync
 ![](images/first-sync-progress.png)
+
+* If there is an error (did not authenticate, server stopped responding, bad sync record, etc.), the error message will display in the 'Connect' button, ending with 'Tap to retry.' Tapping this button will resume the sync from the point it got to before the error occurred, so if it had already synced 1500 out of 2000 records, it won't have to sync them all again - just the 500 still to go.
 
 #### Menu
 ![](images/menu.png)

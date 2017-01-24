@@ -120,14 +120,28 @@ Each call to any of these querying functions returns a new ResultSet, which you 
 
 For modifying
 * database.write(() => { your code }) - Any code that will modify the database needs to be placed inside a call to database.write. The function takes in a callback function as an argument. All code within this function (we just use an arrow function) will be persisted to the database when the write() returns. In this way it is like starting a transaction, executing the callback function, and then ending the transaction. 
-* databaseObject.fieldName = 'Hello' - Within a write, any time you assign a value to a field of a database object, it will persist to local storage, so you don't need to do anything more explicit to edit the data. For example, ```database.write(() => {transaction.status = 'finalised';})``` would update the transaction's status to finalised and save that to disk. In contrast, ```transaction.status = 'finalised';``` without a write() wrapping it would only update that transaction's status temporarily in memory, until that variable went out of scope.
+* implicit assignment within a write, i.e. databaseObject.fieldName = 'Hello' - Within a write, any time you assign a value to a field of a database object, it will persist to local storage, so you don't need to do anything more explicit to edit the data. For example, ```database.write(() => {transaction.status = 'finalised';})``` would update the transaction's status to finalised and save that to disk. In contrast, ```transaction.status = 'finalised';``` without a write() wrapping it would only update that transaction's status temporarily in memory, until that variable went out of scope.
+* database.save(dataType, object) - This is a Sussol extension that must be called after any series of implicit assignments within a write that updates a database object, to ensure that change listeners are notified of the update
 * database.update(dataType, databaseObject) - Use this function to create or modify a whole database object in one swoop. Even to create a new object, we avoid using database.create in places where it is appropriate for that object to already exist. For this reason .update is used heavily in sync so that changes pushed by the server replace the existing data with the same ID. 
 * database.create(dataType, object) - Adds a new object of dataType to the database, with the data described in object. As described above .update is preferable when an object with that ID might already exist - .create will throw an error in this case (there are some cases where we are sure an object with that ID shouldn't exist, in which case it is good to have an error if we try to create a duplicate).
 * database.delete(dataType, objectOrObjects) - Obviously this one deletes the object (or array of objects) from the database.
 Just to reiterate, none of these function calls will successfully persist the data if they are not wrapped by a database.write.
 
 #### Change Notifications
+The sussol maintained extension to realm, [react-native-database](https://github.com/sussol/react-native-database) was written to add fine-grained change notifications. 
 
+This allows class instances to be alerted whenever a database object of interest is created, updated, or deleted. We use this in two key places:
+* Synchronisation - Any time a database object that syncs is modified, we add it to the sync queue
+* Displaying live data - Pages within mSupply Mobile subscribe to be alerted of changes to data types that they display, so that if, e.g., a new customer invoice syncs in, the list of customer invoices updates to display it
+
+To subscribe to notifications of changes:
+* database.addListener(callback) - The callback will be called any time a database object is modified. You probably want to put a conditional statement at the top of the callback to check which data type was changed in order to avoid excessive work every time there is a change to the database. The callback will be passed the following parameters:
+    * changeType - Whether the change was a create, update, delete, or wipe
+    * dataType - The data type of the modified object
+    * databaseObject - The database object that was changed in its new form (unless it was deleted)
+    * extraParams - Any extra parameters that were passed through to the database.create, .update, .save, .delete, or .deleteAll call. In mSupply mobile we use this to record whether the source of the modification was a sync coming in from the server, in which case we won't respond to the change by adding it to the sync queue (don't need to push anything back that the server has just pushed down!)
+
+Realm now support fine-grained notifications internally, so at some point we should swap over to using their notification system (see [the docs](https://realm.io/docs/react-native/latest/#notifications)). The main flaw with our home-baked solution is that any changes that are made using the implicit 'assignment within a write' do not call the change listeners. Instead we rely on programmers to call database.save as described above. There is an issue for changing to use realm's solution [here](https://github.com/sussol/mobile/issues/47).
 
 ## Synchronisation
 ![](images/sync-enabled.png)![](images/sync-error.png)

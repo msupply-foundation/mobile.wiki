@@ -140,6 +140,7 @@ To subscribe to notifications of changes:
     * dataType - The data type of the modified object
     * databaseObject - The database object that was changed in its new form (unless it was deleted)
     * extraParams - Any extra parameters that were passed through to the database.create, .update, .save, .delete, or .deleteAll call. In mSupply mobile we use this to record whether the source of the modification was a sync coming in from the server, in which case we won't respond to the change by adding it to the sync queue (don't need to push anything back that the server has just pushed down!)
+* database.removeListener(listenerId) - Be sure to call this when a class instance is destroyed, otherwise the callback will be called but will be unavailable to respond, causing a big old error. The listener id is returned by addListener.
 
 Realm now support fine-grained notifications internally, so at some point we should swap over to using their notification system (see [the docs](https://realm.io/docs/react-native/latest/#notifications)). The main flaw with our home-baked solution is that any changes that are made using the implicit 'assignment within a write' do not call the change listeners. Instead we rely on programmers to call database.save as described above. There is an issue for changing to use realm's solution [here](https://github.com/sussol/mobile/issues/47).
 

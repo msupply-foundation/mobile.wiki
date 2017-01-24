@@ -25,7 +25,7 @@ The module is broken down into subfiles representing distinct parts of the app, 
 mSupply Mobile has two authentication phases - one to initialise the specific tablet with sync site credentials that accompany every sync request, and a second to log in a specific user.
 
 #### Sync Authentication
-
+[[images/first-use.png]]
 
 On the first use of a fresh app installation, a login screen is presented allowing the user (often a consultant) 
 to enter the URL of the mSupply server, the sync site name, and the sync site password. These details should have already been configured on the mSupply server, so that the sync site is ready to go (see [synchronisation](#synchronisation) for how to set this up.
@@ -39,6 +39,8 @@ to enter the URL of the mSupply server, the sync site name, and the sync site pa
 * If the authentication is successful, the app also begins its initial sync, to get all of the data it needs for the store on that sync site. It will count down the number of records left to sync in the connect button area. For more on this initial sync, see the [initial sync section](#initial-sync).
 
 #### User Authentication
+[[images/login.png]]
+
 Every time the app is 
 
 ## Database
@@ -59,35 +61,52 @@ Other than the root menu, each page in the app extends the generic page in the r
 * Optionally, the render function for the page as a whole, if the layout diverges from the generic layout (e.g. has modals)
 
 #### Customer Invoices
-
+[[images/customer-invoices.png]]
 
 #### Customer Invoice
+[[images/customer-invoice.png]]
 
 #### Customers
+[[images/customers.png]]
 
 #### Customer
+[[images/customer.png]]
 
 #### Requisitions
+[[images/requisitions.png]]
 
 #### Requisition
+[[images/requisition.png]]
 
 #### Stock
+[[images/stock.png]]
 
 #### Stocktakes
+[[images/stocktakes.png]]
 
 #### Stocktake
+[[images/stocktake.png]]
 
 #### Stocktake Manager
+[[images/new-stocktake.png]]
 
 #### Supplier Invoices
+[[images/supplier-invoices.png]]
 
 #### Supplier Invoice
+[[images/supplier-invoice.png]]
+
+#### Finalise
+[[images/finalise-stocktake.png]]
 
 #### Realm Explorer
+[[images/realm-explorer.png]]
 
 #### First Use/Initial Sync
+[[images/first-sync-progress.png]]
 
 #### Menu
+[[images/menu.png]]
 
 ## Settings
 Settings are kept in the realm database along with the rest of the data. However, they have a different interface to the database, so that a.) settings are easier to add, retrieve, and edit, and b.) we could swap out where they are kept but keep the interface if we wanted (encapsulation!) The repo (and npm package) that sussol maintains, [react-native-database](https://github.com/sussol/react-native-database), provides this settings interface. 

@@ -26,6 +26,7 @@ mSupply Mobile has two authentication phases - one to initialise the specific ta
 
 #### Sync Authentication
 
+
 On the first use of a fresh app installation, a login screen is presented allowing the user (often a consultant) 
 to enter the URL of the mSupply server, the sync site name, and the sync site password. These details should have already been configured on the mSupply server, so that the sync site is ready to go (see [synchronisation](#synchronisation) for how to set this up.
 
@@ -36,6 +37,9 @@ to enter the URL of the mSupply server, the sync site name, and the sync site pa
     * The provided URL is saved to sync against in future, along with the provided credentials to pass in the auth header with every sync request
     * The server should respond to successful authentication with details about the sync site/store to be saved in settings and used by the app, including ServerID, SiteID, StoreID, NameID, SupplyingStoreID, and SupplyingStoreNameID
 * If the authentication is successful, the app also begins its initial sync, to get all of the data it needs for the store on that sync site. It will count down the number of records left to sync in the connect button area. For more on this initial sync, see the [initial sync section](#initial-sync).
+
+#### User Authentication
+Every time the app is 
 
 ## Database
 

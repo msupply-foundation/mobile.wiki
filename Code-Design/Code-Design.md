@@ -144,6 +144,9 @@ Other than the root menu, each page in the app extends the generic page in the r
     * The cells, if some cells need to render anything other than just the value as static text, extracted from the row's data using that column's key (e.g. are editable, checkable, etc.)
 * Optionally, the render function for the page as a whole, if the layout diverges from the generic layout (e.g. has modals)
 
+#### Menu
+![](images/menu.png)
+
 #### Customer Invoices
 ![](images/customer-invoices.png)
 
@@ -155,6 +158,12 @@ Other than the root menu, each page in the app extends the generic page in the r
 
 #### Customer
 ![](images/customer.png)
+
+#### Supplier Invoices
+![](images/supplier-invoices.png)
+
+#### Supplier Invoice
+![](images/supplier-invoice.png)
 
 #### Requisitions
 ![](images/requisitions.png)
@@ -168,17 +177,11 @@ Other than the root menu, each page in the app extends the generic page in the r
 #### Stocktakes
 ![](images/stocktakes.png)
 
-#### Stocktake
-![](images/stocktake.png)
-
 #### Stocktake Manager
 ![](images/new-stocktake.png)
 
-#### Supplier Invoices
-![](images/supplier-invoices.png)
-
-#### Supplier Invoice
-![](images/supplier-invoice.png)
+#### Stocktake
+![](images/stocktake.png)
 
 #### Finalise
 ![](images/finalise-stocktake.png)
@@ -190,9 +193,6 @@ Other than the root menu, each page in the app extends the generic page in the r
 ![](images/first-sync-progress.png)
 
 * If there is an error (did not authenticate, server stopped responding, bad sync record, etc.), the error message will display in the 'Connect' button, ending with 'Tap to retry.' Tapping this button will resume the sync from the point it got to before the error occurred, so if it had already synced 1500 out of 2000 records, it won't have to sync them all again - just the 500 still to go.
-
-#### Menu
-![](images/menu.png)
 
 ## Settings
 Settings are kept in the realm database along with the rest of the data. However, they have a different interface to the database, so that a.) settings are easier to add, retrieve, and edit, and b.) we could swap out where they are kept but keep the interface if we wanted (encapsulation!) The repo (and npm package) that sussol maintains, [react-native-database](https://github.com/sussol/react-native-database), provides this settings interface. 

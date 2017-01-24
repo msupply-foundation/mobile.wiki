@@ -41,7 +41,34 @@ to enter the URL of the mSupply server, the sync site name, and the sync site pa
 #### User Authentication
 ![](images/login.png)
 
-Every time the app is 
+Every time the app is closed and reopened, or the user presses logout, 
+A login screen is presented over the top of the app every time
+* The app is closed and reopened
+* The user presses logout (on the bottom left of the menu/home screen)
+* A regular attempt to reauthenticate fails
+    * We poll the server every 10 minutes to check that the user's saved credentials are still valid, authenticating in exactly the same way as we do when they press 'Login' (described below)
+    * This is to allow a mechanism for locking a user out, as you can change their password on the server and it will essentially end their session (unless they are not connected to the internet)
+    * Because the login screen is simply overlayed on top of the app, when they log back in successfully, the app will be open to the same screen as when they were logged out
+
+When the login screen is presented
+* If a user has logged in before, the username field will be prefilled with the last successfully logged in user
+* The password field will always start blank; there is no 'auto-login' or 'remember me'
+* When something has been entered in both the 'username' and 'password' fields, the 'Login' button becomes enabled. Before this, it is disabled.
+* When the user taps the 'Login' button, it uses the same authenticateAsync utility as the sync authentication to authenticate against the mSupply server. The mSupply server URL it uses is the one saved in settings from the initial sync.
+* If there is an error due to a bad connection to the server (no internet on either end, server down, etc.), we first check to see if we have this user cached
+    * If a user with the matching username has logged in successfully before, we will have their last used password stored in the database, so we check the password entered in the password field against the cached value.
+        * If the password matches, we allow them to log in, and remove the login window to reveal the app
+        * If the password doesn't match, we show an invalid password error in the login button
+* If there is any error other than a standard connection failure, or there was a connection failure but we couldn't find their username in the cache
+    * The error is displayed in the login button until the user edits either the username or password, at which point it returns to 'Login'. 
+    * If the user has not edited either field within 10 seconds, it also returns to 'Login' in case the error is something that could be retried without editing the credentials, e.g. the internet was down temporarily. In these cases it would be confusing if you had to edit your username or password to get the 'Login' button back.
+    * We wipe the password in the database entry for that User, if there is one, as an error may mean that the previously cached password is no longer accepted
+* If authentication is successful
+    * We cache the user's login details, by creating/updating a database entry for that User with their id, username, and password
+    * We remove the login page, revealing the app underneath
+
+On the login page, there is also a Language button at the bottom left. 
+* Pressing this brings up a language selector modal, allowing the user to choose the current language the app is presented in.
 
 ## Database
 

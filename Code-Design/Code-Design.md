@@ -25,7 +25,7 @@ The module is broken down into subfiles representing distinct parts of the app, 
 mSupply Mobile has two authentication phases - one to initialise the specific tablet with sync site credentials that accompany every sync request, and a second to log in a specific user.
 
 #### Sync Authentication
-[[images/first-use.png]]
+![](images/first-use.png)
 
 On the first use of a fresh app installation, a login screen is presented allowing the user (often a consultant) 
 to enter the URL of the mSupply server, the sync site name, and the sync site password. These details should have already been configured on the mSupply server, so that the sync site is ready to go (see [synchronisation](#synchronisation) for how to set this up.

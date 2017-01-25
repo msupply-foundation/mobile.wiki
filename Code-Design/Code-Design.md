@@ -191,7 +191,7 @@ Realm now support fine-grained notifications internally, so at some point we sho
 
 mSupply Mobile syncs with an mSupply server whenever there is internet available. It does this using virtually the same mechanism as satellite sync sites in a desktop/server based sync setup. See the mSupply manual and documentation for detailed information about that.
 
-Synchronisation has five components: initially [pulling down the required data](#initial-sync) to set up the store, [recording changes](#recording-changes), [pushing to the server](#pushing-to-the-server), and [pulling from the server](#pulling-from-the-server), which includes [sanity checking records](#sanity-checking-records). 
+Synchronisation has five components: initially [pulling down the required data](#initial-sync) to set up the store, [recording changes](#recording-changes), and every 10 minutes doing a [regular sync](regular-sync). 
 
 #### Initial Sync
 When the app starts for the first time (or after all stored data has been deleted), the user is presented with the [first use screen](#first-use/initial-sync). When they have entered the sync site credentials and successfully authenticated, as described in the [sync authentication section](#sync-authentication), the app will begin its initialisation process. This involves:
@@ -214,16 +214,27 @@ Every time a record is modified, mSupply Mobile adds a sync record to the SyncQu
 The SyncQueue detects these changes by subscribing to be a change listener, as [described above](#change-notifications). Each time a change is detected, the sync queue:
 * Checks it is a record that gets synced, and if not stops there
 * If the change is a delete, remove any sync records that represent earlier creates/updates for the object being deleted - they are superseded by the fact the record no longer exists (if we left them in there things would break when sync out tried to get the now defunct database object to push to the server)
-* If there is a duplicate sync record in the queue, i.e. one with the same recordId and changeType, it just updates the changeTime to the current time
+* If there is a duplicate sync record in the queue, i.e. one with the same recordId and changeType, it does nothing
 * If there are no duplicates, it adds a new sync record to the queue representing the change
 The queue is just a set of Sync
 
-#### Pushing to the Server
-Every 10 minutes, 
+#### Regular Sync
+Every ten minutes mSupply Mobile attempts to sync with the mSupply server. It first pushes any local changes, and then pulls central changes back down. It works in this push then pull order to give some responsibility to the sync server, e.g. if there was ever a conflict between local changes and central changes it would be up to the server to detect that conflict coming in from the app, resolve it, and sync the outcome back down to the app.
 
-#### Pulling from the Server
+If any error occurs during the sync, e.g. the internet drops out, sync will stop and the error will be passed up. It will try again 10 minutes later. Some safety measures around errors:
+* Change records stay in the sync queue until the server acknowledges the push HTTP request, so if it fails they will still be there for the next sync attempt
+* The mSupply server dispose of sync_out records as soon as they are pulled down, instead it only considers central changes to be consumed by sync when a POST is made to the acknowledged_records endpoint. We only make that POST when the records are fully integrated, so if there is a failure due to the internet, an app crash, etc., they will still be on the server for the next sync attempt
+* The integration stage of the pull is inside a database.write() transaction, so if the app crashes during that transaction, any already integrated records will not be persisted to the database, leaving it in the same state the mSupply server thinks it is in (as we will not have sent the acknowledgement HTTP request yet, as mentioned above)
+* Even if the records in a pull fully integrate but the internet fails before we can acknowledge that, the worst that will happen is we will pull down duplicate sync records, which will use extra bandwidth but not cause any data problems
 
-#### Sanity Checking Records
+The process for **pushing locally changed records** up to the mSupply server is:
+* Grab the oldest 20 sync records
+* Generates JSON data based on the sync record ID, change type, changed record ID, and content of the changed record if it was not deleted
+* Sends that JSON data as the body of a POST request to the /sync/v2/queued_records endpoint
+* When the server acknowledges the HTTP request has got through, it deletes the successfully synced records from the sync queue, and starts this series of steps again
+
+The process to **pull centrally changed records** down from the mSupply server is:
+*
 
 
 ## Pages

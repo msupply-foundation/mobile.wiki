@@ -3,6 +3,11 @@
 ### Coding Conventions
 We follow the airbnb javascript and react style guides: https://github.com/airbnb/javascript
 
+### UI/Logic Split
+We use react native for all of our UI, following the patterns they prescribe in terms of object composition leading to a hierarchy (or dom) of components rendered on screen.  
+
+The aim is to keep the business logic out of the files containing rendered components. We instead keep it in other modules. Most of the rules around what happens given certain modifications to data are controlled by code within the classes wrapping database objects. For example, finalising an invoice involves the UI layer calling transaction.finalise(), and the specific instance of a Transaction database object is responsible for carrying out the cascading effects like locking the invoice for editing and making changes to inventory. Other business logic sits in the relevant module, most notably authentication and synchronisation.
+
 ### Modules
 We have a module for each distinct, encapsulated part of the app. Each has an index.js, containing exports for any of the classes or functions within the module that should be shared publicly outside of the module. This is a convention that Javascript sets out, and allows those classes/functions exported to be accessed simply by referring to the module name (directory name), e.g. ```import { formatStatus } from './utilities';```
 
@@ -25,7 +30,7 @@ The module is broken down into subfiles representing distinct parts of the app, 
 mSupply Mobile has two authentication phases - one to initialise the specific tablet with sync site credentials that accompany every sync request, and a second to log in a specific user.
 
 #### Sync Authentication
-![](images/first-use.png)
+![The first time you use the app, this page is displayed](images/first-use.png)
 
 On the first use of a fresh app installation, a login screen is presented allowing the user (often a consultant) 
 to enter the URL of the mSupply server, the sync site name, and the sync site password. These details should have already been configured on the mSupply server, so that the sync site is ready to go (see [synchronisation](#synchronisation) for how to set this up.
@@ -39,7 +44,7 @@ to enter the URL of the mSupply server, the sync site name, and the sync site pa
 * If the authentication is successful, the app also begins its initial sync, to get all of the data it needs for the store on that sync site. It will count down the number of records left to sync in the connect button area. For more on this initial sync, see the [initial sync section](#initial-sync).
 
 #### User Authentication
-![](images/login.png)
+![Login page](images/login.png)
 
 Every time the app is closed and reopened, or the user presses logout, 
 A login screen is presented over the top of the app every time
@@ -79,7 +84,7 @@ The app keeps all data in local storage on the device, so that it is accessible 
 * Gives some of the trickier database behaviour for free, e.g. will automatically lazy-load data in a ListView without us writing special code
 * Is being well maintained and regularly updated with new features
 
-We have built an additional layer on top of the realm database, which is kept in a separate repository/npm package, [react-native-database](https://github.com/sussol/react-native-database). Amongst other things, this provides fine-grained change notifications, which at the time we released v1.0 of mobile, weren't available in realm. See the readme of [react-native-database](https://github.com/sussol/react-native-database) for how to subscribe and use these notifications, and the section below on [change notifications](#change-notifications) for specifics on how we use them in mSupply mobile.
+We have built an additional layer on top of the realm database, which is kept in a separate repository/npm package, [react-native-database](https://github.com/sussol/react-native-database). Amongst other things, this provides fine-grained change notifications, which at the time we released v1.0 of mobile, weren't available in realm. See the readme of [react-native-database](https://github.com/sussol/react-native-database) for how to subscribe and use these notifications, and the section below on [change notifications](#change-notifications) for specifics on how we use them in mSupply mobile. Our extension also adds a call to a destructor when a database object is deleted, if that object's class defines one.
 
 Within mobile we have yet another lay on top of that, which provides access to a couple of derived data types. That is, it allows you to query for, e.g., Customer data, which is not actually a data type specified in the schema, but instead a subset of all Name data filtered by isVisible and isCustomer.
 
@@ -87,12 +92,14 @@ Within mobile we have yet another lay on top of that, which provides access to a
 The data types in mSupply mobile's database schema mostly map directly onto a table in mSupply desktop/server. The exceptions are item_line, which is replaced by ItemBatch, transaction_line, which is replaced by TransactionBatch, and the list_master tables, which have the start flipped around to be MasterList. 
 
 The full list of data types:
+* Address
 * Item
 * ItemBatch
+* ItemCategory
+* ItemDepartment
 * ItemStoreJoin
 * MasterList
 * MasterListItem
-* MasterListName
 * MasterListNameJoin
 * Name
 * NameStoreJoin
@@ -100,14 +107,18 @@ The full list of data types:
 * NumberToReuse
 * Requisition
 * RequisitionItem
+* Setting
 * Stocktake
 * StocktakeBatch
 * StocktakeItem
+* SyncOut
 * Transaction
 * TransactionBatch
+* TransactionCategory
 * TransactionItem
+* User
 
-For the fields in each, see the Schema at the bottom of each file, e.g. ```Item.Schema at the bottom of database/DataTypes/Item.js``` (no point in keeping the details here to go out of date as they are pretty clear in the code)
+For the fields in each, see the Schema in /database/schema.js or at the bottom of each file for those with classes defined, e.g. ```Item.Schema at the bottom of database/DataTypes/Item.js``` (no point in keeping the details here to go out of date as they are pretty clear in the code)
 
 #### Working with the Database
 Realm is a bit different to other databases, but I think it's easier than most once you've learnt it. Below are the functions you'll tend to use, but react-native-database just replicates the API of realm, so see [their documentation](http://realm.io/docs/react-native/latest/) for more details
@@ -127,6 +138,37 @@ For modifying
 * database.delete(dataType, objectOrObjects) - Obviously this one deletes the object (or array of objects) from the database.
 Just to reiterate, none of these function calls will successfully persist the data if they are not wrapped by a database.write.
 
+#### Internal Functionality of Database Types
+Realm provides the ability to define a class that extends Realm.Object, which adds internal functionality to database objects of that type. Each time a database object of that type is brought off disk into memory for access, a new instance of the class you defined is created and returned with the data attached and accessible as though they are fields of the class. 
+
+We define a class for the majority of data types. These classes provide access to derived data, e.g. the Item class defines totalQuantity by adding all of the quantities of its ItemBatch children (mobile equivalent of item_lines).
+
+These classes are also where we keep the business logic of the application; as described at the [top of this page](#ui/logic-split), instances of each database type are responsible for carrying out any effects of changes to the data. The following is a non-exhaustive list of the most important logic:
+* Item.addBatchIfUnique, ItemBatch.addTransactionBatchIfUnique, etc. - Adds the given child to the parent, so long as a child with the given id is not already in there
+* ItemBatch.dailyUsage - Derived data which returns the average daily consumption for this ItemBatch over the last three months, by summing the consumption in all transactions confirmed within that period. Accounts for recently added ItemBatches by only dividing by the number of days since the earliest transaction, if that was within the last three months
+* ItemStoreJoin.destructor, NameStoreJoin.destructor - Called when an ItemStoreJoin/NameStoreJoin object is deleted (e.g. by sync), the destructor cleans up by making the related Item/Name no longer visible in the app (in fact this clean up on delete is the only reason we keep ItemStoreJoin and NameStoreJoin records, the actual joining functionality is controlled by the isVisible fields of Item and Name respectively)
+* MasterListNameJoin.destructor - Called when a MasterListNameJoin object is deleted (e.g. by sync), the destructor cleans up by removing the related MasterList from the related Name (this is the only reason we keep MasterListNameJoin records, the actual joining is maintained in the Name.masterLists field)
+* NumberSequence.getNextNumber - Gets the next number in the sequence, first looking in its numbersToReuse field, and if none are there, incrementing the current highest number used and returning that
+* NumberSequence.reuseNumber - creates a new NumberReuse record with the given number, and adds it to this number sequence's numbersToReuse field (after performing some sanity checks)
+* Requisition.addItemsFromMasterList - adds a new RequisitionItem to this requisition for each item in this store's master lists
+* Requisition.setRequestedToSuggested - copies all the suggested order values across to be the required valued (i.e. those ordered)
+* Requisition.pruneRedundantItems - removes all RequisitionItems with 0 as their required quantity
+* Requisition.createAutomaticOrder - calls the three preceding methods in that order, with the result being a requisition of all items that need some amount >0 ordered, with the required quantities all set, ready to finalise. This provides a very fast way to generate and place an order
+* Requisition.finalise - prunes off any items that have 0 required quantity, and sets the status to finalised
+* RequisitionItem.suggestedQuantity - derives and returns the suggested quantity by multiplying the average daily usage of the related Item by the days to supply of the parent Requisition and subtracting the stock on hand of the related Item. Note that the daily usage and stock on hand are snapshot at the time the Requisition is created.
+* Stocktake.setItemsById - sets the stocktake items attached to this stocktake, based on the array of item ids
+* Stocktake.finalise - adjusts the inventory by creating an incoming transaction filled with any items that are increased, and an outgoing transaction filled with any items that are decreased, and finalising the transactions so they make the appropriate adjustments to individual items' inventory. Finally sets the status of the Stocktake to finalised
+* StocktakeItem.destructor - ensures the parent Stocktake is not finalised, and throws an error if it is
+* StocktakeItem.isReducedBelowMinimum - returns true if this stocktake item's counted quantity would reduce the amount of stock in inventory to negative levels, if it were finalised.
+* StocktakeItem.applyBatchAdjustments - 
+* Transaction.addItemsFromMasterList - adds a new TransactionItem to this Transaction for each Item in the associated Name's master lists
+* Transaction.removeItemsById - removes the TransactionItems with the given ids from this Transaction, along with all the associated batches
+* Transaction.confirm - increases or decreases the associated item batches (depending on whether it is a customer or supplier invoice), and sets the status to confirmed
+* Transaction.finalise - first confirms (making the inventory adjustments) then prunes off any items with 0 total quantity, and sets the status to finalised
+* TransactionItem.setTotalQuantity - sets the quantity for the current item by applying the difference to the shortest expiry batches possible, which in turn will adjust inventory if the transaction is confirmed
+* TransactionBatch.usage - get the amount of consumption this TransactionBatch represents
+* TransactionBatch.setTotalquantity - sets the quantity of this TransactionBatch, and if it belongs to a confirmed Transaction, adjusts inventory accordingly
+
 #### Change Notifications
 The sussol maintained extension to realm, [react-native-database](https://github.com/sussol/react-native-database) was written to add fine-grained change notifications. 
 
@@ -145,7 +187,39 @@ To subscribe to notifications of changes:
 Realm now support fine-grained notifications internally, so at some point we should swap over to using their notification system (see [the docs](https://realm.io/docs/react-native/latest/#notifications)). The main flaw with our home-baked solution is that any changes that are made using the implicit 'assignment within a write' do not call the change listeners. Instead we rely on programmers to call database.save as described above. There is an issue for changing to use realm's solution [here](https://github.com/sussol/mobile/issues/47).
 
 ## Synchronisation
-![](images/sync-enabled.png)![](images/sync-error.png)
+![The sync status icon when sync has been functioning normally](images/sync-enabled.png)![The sync status icon when the last sync failed](images/sync-error.png)
+
+mSupply Mobile syncs with an mSupply server whenever there is internet available. It does this using virtually the same mechanism as satellite sync sites in a desktop/server based sync setup. See the mSupply manual and documentation for detailed information about that.
+
+Synchronisation has five components: initially [pulling down the required data](#initial-sync) to set up the store, [recording changes](#recording-changes), [pushing to the server](#pushing-to-the-server), and [pulling from the server](#pulling-from-the-server), which includes [sanity checking records](#sanity-checking-records). 
+
+#### Initial Sync
+When the app starts for the first time (or after all stored data has been deleted), the user is presented with the [first use screen](#first-use/initial-sync). When they have entered the sync site credentials and successfully authenticated, as described in the [sync authentication section](#sync-authentication), the app will begin its initialisation process. This involves:
+* Informing the server it requires an initial dump of records, by hitting the /sync/v2/initial_dump API endpoint. The server responds to this by generating sync records representing the full set of data belonging to/required by that site
+* Beginning to pull down all of the generated records, simply by performing an ordinary sync as described in [the section below](#pulling-from-the-server).
+* If there is an error
+    * Pausing
+    * Passing the error up to the UI layer
+    * If it is resumed by the user, it should not ask the server to regenerate all initial dump records, so that it continues where it left off rather than restarting
+* If it is successful
+    * Recording that the app is initialised in settings, so that it does not present the first use screen again
+    * Enabling the sync queue, so that it begins listening for changes to records (which we keep off until it has initialised to make the first sync go a bit faster)
+
+#### Recording Changes
+Every time a record is modified, mSupply Mobile adds a sync record to the SyncQueue to record the change. The sync record holds on to the:
+* Type of change (create, update, delete)
+* Type of database object changed
+* Id of the object that was changed
+* Time of the change
+The SyncQueue detects these changes by subscribing to be a change listener, as [described above](#change-notifications). Each time a change is detected, the sync queue:
+* Checks it is a record that gets synced, and if not stops there
+* If the change is a delete, remove any sync records that represent earlier creates/updates for the object being deleted - they are superseded by the fact the record no longer exists (if we left them in there things would break when sync out tried to get the now defunct database object to push to the server)
+* If there is a duplicate sync record in the queue, i.e. one with the same recordId and changeType, it just updates the changeTime to the current time
+* If there are no duplicates, it adds a new sync record to the queue representing the change
+The queue is just a set of Sync
+
+#### Pushing to the Server
+Every 
 
 
 ## Pages

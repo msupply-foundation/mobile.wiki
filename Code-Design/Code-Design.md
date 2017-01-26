@@ -171,6 +171,7 @@ Copies all the suggested order values across to be the required valued (i.e. tho
 
 **Requisition.pruneRedundantItems**    
 Removes all RequisitionItems with 0 as their required quantity
+
 **Requisition.createAutomaticOrder**   
 Calls the three preceding methods in that order, with the result being a requisition of all items that need some amount >0 ordered, with the required quantities all set, ready to finalise. This provides a very fast way to generate and place an order
 
@@ -310,14 +311,62 @@ Other than the root menu, each page in the app extends the generic page in the r
     * The cells, if some cells need to render anything other than just the value as static text, extracted from the row's data using that column's key (e.g. are editable, checkable, etc.)
 * Optionally, the render function for the page as a whole, if the layout diverges from the generic layout (e.g. has modals)
 
+#### Login
+![](images/login.png)
+This is presented every time the app is opened from a closed state, or when a user presses logout. See [user authentication](#user-authentication) for the business rules.
+
 #### Menu
 ![](images/menu.png)
+The menu is like the 'home page' of the app, with buttons to each of the main sections. 
+* Links to subpages are grouped in three columns, representing things related to Customers, to Suppliers, and to Stock.
+* Pressing any of the buttons will take you to the relevant page
+    * [Customer Invoices](#customer-invoices)
+    * [Customers](#customers)
+    * [Supplier Invoices](#supplier-invoices)
+    * [Requisitions](#requisitions)
+    * [Stock](#stock)
+    * [Stocktakes](#stocktakes)
+* There is a 'Logout' button on the bottom left corner - pressing this will log the current user out and bring up the [login screen](#user-authentication)
 
 #### Customer Invoices
 ![](images/customer-invoices.png)
+Shows a list of customer invoices.
+* Columns
+    * Customer - The name of the customer the stock is being/was issued to
+    * Invoice Number - The unique serial number of each invoice (unique within the store only, not across all of an mSupply system)
+    * Status - Whether the customer invoice is 'Finalised' or 'In Progress' (any status other than finalised)
+    * Entered Date - Self explanatory
+    * Comment - Optional comment entered against the customer invoice
+    * Delete - Tap to select a given invoice for deletion. Can tap more than one to delete multiple invoices at one time. Disabled when the invoice is finalised. If one or more invoices are selected for deletion, a confirmation modal will appear at the bottom of the screen, with the option to confirm or cancel
+* New Invoice Button - Pressing will bring up a dialog to search for and select a customer, [see below](#new-customer-invoice)
+* Search Bar - Typing in here will filter the list of customer invoices on the name
+* Tapping anywhere on a row (other than the delete column) will open the page for that customer invoice
+
+#### New Customer Invoice
+![](images/new-customer-invoice.png)
+Presents a list of customers to create the invoice for
+* Can start typing in the search bar to filter the list of customers
+* The cursor is automatically active in the search bar when the window opens
+* Tapping on one of the customers in the list will create a new customer invoice with them as the recipient (at present, you actually need to tap twice: once anywhere to get the focus out of the search bar, and again on the customer's name to actually select them.)
 
 #### Customer Invoice
 ![](images/customer-invoice.png)
+Show details and allows editing of a customer invoice
+* Columns
+    * Item Code
+    * Item Name
+    * Available Stock - The stock on hand that is available for issue, i.e. not already accounted for in other customer invoices. This is essentially the maximum quantity of each item that could be issued in this customer invoice. 
+    * Quantity - The amount of stock being issued. Quantities in mSupply mobile are in [individual items](#pack-sizes)
+    * Remove - Tap to select a given item for deletion. Can tap more than one to delete multiple items at one time. If one or more items are selected for deletion, a confirmation modal will appear at the bottom of the screen, with the option to confirm or cancel
+* Entry Date - Date the invoice was created
+* Confirm Date - Generally the same as the entry date; for invoices created within mSupply mobile, we confirm them immediately so that they have an effect on inventory, making it easy to ensure that across all customer invoices, no more stock is issued than is available
+* Entered By - The user logged in at the time the customer invoice was created
+* Customer - The customer's name
+* Their Ref - An editable text field that maps onto the their_ref field in mSupply. Usually used for entering the reference the customer might use on a physical record or similar. Tapping the field or 'edit pencil' next to it brings up a modal allowing the text to be changed
+* Comment - An editable text field used for any purpose. Tapping the field or 'edit pencil' next to it brings up a modal allowing the text to be changed
+* New Item Button - Brings up a modal allowing the user to select an item to add to the invoice, see [add item](#add-item). If the item selected is already in the invoice, it does nothing.
+* Add Master List Items - Adds all items on the master lists attached to the customer this invoice is for. If any are in the invoice already, it doesn't add them again. It also does not delete any non-master list items already in the list
+* Finalise - Pressing will bring up the [finalise modal](#finalise)
 
 #### Customers
 ![](images/customers.png)
@@ -349,11 +398,19 @@ Other than the root menu, each page in the app extends the generic page in the r
 #### Stocktake
 ![](images/stocktake.png)
 
+#### Add Item
+![](images/add-item.png)
+
 #### Finalise
 ![](images/finalise-stocktake.png)
 
 #### Realm Explorer
 ![](images/realm-explorer.png)
+This is only displayed in [admin mode](#admin-mode) and provides a way to look at the raw data stored in the realm database.
+* Typing the name of a data type, e.g. 'Transaction', in the search bar will show all the data of that type in the table
+* The table is dynamically built using the data returned to determine the columns. This means it won't always look nice as it may be overfilled with columns
+* Any field that is a list will simply show the number of children, e.g. the Transaction.items column will show the number of items in each transaction, rather than any details about the actual items
+* It does not provide editing abilities, i.e. you cannot change the data in the database through Realm Explorer
 
 #### First Use/Initial Sync
 ![](images/first-sync-progress.png)
@@ -391,6 +448,9 @@ Even if a requisition is made against a mobile store using a desktop computer, i
 
 #### Manually entering a supplier invoice
 Supplier invoices show up in mobile as if by magic. They are all generated centrally by the server or someone on a desktop, and almost always as the result of a stock transfer to that store. Mobile users cannot enter supplier invoices manually - the workaround is to create a new stocktake and add the appropriate amount of incoming items to the current stock count.
+
+#### Pack Sizes
+Every quantity visible to an mSupply mobile user is in individual items, meaning individual tablets, vials, and some exceptional cases like boxes of gloves. If you must think of pack sizes, consider that every batch has a pack size of 1.
 
 #### Dealing with batches and expiry dates
 We made a conscious decision not to clutter or confuse things with batch numbers and expiries in the mobile app. It does maintain knowledge of the batch details under the hood, but no information about this is ever exposed to an mSupply Mobile user. The way batches are dealt with internally is by assuming the store follows FEFO (first expiry, first out) principles. 

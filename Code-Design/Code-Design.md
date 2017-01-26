@@ -148,6 +148,9 @@ These classes are also where we keep the business logic of the application; as d
 **Item.addBatchIfUnique, ItemBatch.addTransactionBatchIfUnique, etc.**   
 Adds the given child to the parent, so long as a child with the given id is not already in there
 
+**Item.dailyUsage**
+Returns the average daily consumption for this Item over the last three months, by summing the total of each of it's child batches' dailyUsage. See below for how the batches' calculate this.
+
 **ItemBatch.dailyUsage**    
 Derived data which returns the average daily consumption for this ItemBatch over the last three months, by summing the consumption in all transactions confirmed within that period. Accounts for recently added ItemBatches by only dividing by the number of days since the earliest transaction, if that was within the last three months
 
@@ -301,6 +304,8 @@ There are some things that could be improved about sync, and some places to be c
 You actually don't have to wait 10 minutes for an app to sync, you can manually force it by putting the app into [admin mode](#admin-mode) and then tapping on the sync icon.
 
 ## Pages
+This section describes the functional design of the interface. Some of the logical complexities are covered only briefly here, for more detail see the [section above](#internal-functionality-of-database-types)
+
 Other than the root menu, each page in the app extends the generic page in the react-native-generic-table-page npm package (which is [maintained by Sussol](https://github.com/sussol/react-native-generic-table-page)). Each page defines 
 * Its columns 
 * A function to return the data, given filtering and sorting details
@@ -318,6 +323,8 @@ This is presented every time the app is opened from a closed state, or when a us
 #### Menu
 ![](images/menu.png)
 The menu is like the 'home page' of the app, with buttons to each of the main sections. 
+
+**Interface Features**
 * Links to subpages are grouped in three columns, representing things related to Customers, to Suppliers, and to Stock.
 * Pressing any of the buttons will take you to the relevant page
     * [Customer Invoices](#customer-invoices)
@@ -331,13 +338,16 @@ The menu is like the 'home page' of the app, with buttons to each of the main se
 #### Customer Invoices
 ![](images/customer-invoices.png)
 Shows a list of customer invoices.
-* Columns
-    * Customer - The name of the customer the stock is being/was issued to
-    * Invoice Number - The unique serial number of each invoice (unique within the store only, not across all of an mSupply system)
-    * Status - Whether the customer invoice is 'Finalised' or 'In Progress' (any status other than finalised)
-    * Entered Date - Self explanatory
-    * Comment - Optional comment entered against the customer invoice
-    * Delete - Tap to select a given invoice for deletion. Can tap more than one to delete multiple invoices at one time. Disabled when the invoice is finalised. If one or more invoices are selected for deletion, a confirmation modal will appear at the bottom of the screen, with the option to confirm or cancel
+
+**Columns**
+* Customer - The name of the customer the stock is being/was issued to
+* Invoice Number - The unique serial number of each invoice (unique within the store only, not across all of an mSupply system)
+* Status - Whether the customer invoice is 'Finalised' or 'In Progress' (any status other than finalised)
+* Entered Date - Self explanatory
+* Comment - Optional comment entered against the customer invoice
+* Delete - Tap to select a given invoice for deletion. Can tap more than one to delete multiple invoices at one time. Disabled when the invoice is finalised. If one or more invoices are selected for deletion, a confirmation modal will appear at the bottom of the screen, with the option to confirm or cancel
+
+**Other Interface Features**
 * New Invoice Button - Pressing will bring up a dialog to search for and select a customer, [see below](#new-customer-invoice)
 * Search Bar - Typing in here will filter the list of customer invoices on the name
 * Tapping anywhere on a row (other than the delete column) will open the page for that customer invoice
@@ -345,19 +355,24 @@ Shows a list of customer invoices.
 #### New Customer Invoice
 ![](images/new-customer-invoice.png)
 Presents a list of customers to create the invoice for
+
+**Interface Features**
 * Can start typing in the search bar to filter the list of customers
 * The cursor is automatically active in the search bar when the window opens
 * Tapping on one of the customers in the list will create a new customer invoice with them as the recipient (at present, you actually need to tap twice: once anywhere to get the focus out of the search bar, and again on the customer's name to actually select them.)
 
 #### Customer Invoice
 ![](images/customer-invoice.png)
-Show details and allows editing of a customer invoice
-* Columns
-    * Item Code
-    * Item Name
-    * Available Stock - The stock on hand that is available for issue, i.e. not already accounted for in other customer invoices. This is essentially the maximum quantity of each item that could be issued in this customer invoice. 
-    * Quantity - The amount of stock being issued. Quantities in mSupply mobile are in [individual items](#pack-sizes)
-    * Remove - Tap to select a given item for deletion. Can tap more than one to delete multiple items at one time. If one or more items are selected for deletion, a confirmation modal will appear at the bottom of the screen, with the option to confirm or cancel
+Show details and allows editing of a customer invoice (unless it is finalised, when editing is disabled)
+
+**Columns**
+* Item Code
+* Item Name
+* Available Stock - The stock on hand that is available for issue, i.e. not already accounted for in other customer invoices. This is essentially the maximum quantity of each item that could be issued in this customer invoice. 
+* Quantity - The amount of stock being issued. Quantities in mSupply mobile are in [individual items](#pack-sizes)
+* Remove - Tap to select a given item for deletion. Can tap more than one to delete multiple items at one time. If one or more items are selected for deletion, a confirmation modal will appear at the bottom of the screen, with the option to confirm or cancel
+
+**Other Interface Features**
 * Entry Date - Date the invoice was created
 * Confirm Date - Generally the same as the entry date; for invoices created within mSupply mobile, we confirm them immediately so that they have an effect on inventory, making it easy to ensure that across all customer invoices, no more stock is issued than is available
 * Entered By - The user logged in at the time the customer invoice was created
@@ -366,37 +381,172 @@ Show details and allows editing of a customer invoice
 * Comment - An editable text field used for any purpose. Tapping the field or 'edit pencil' next to it brings up a modal allowing the text to be changed
 * New Item Button - Brings up a modal allowing the user to select an item to add to the invoice, see [add item](#add-item). If the item selected is already in the invoice, it does nothing.
 * Add Master List Items - Adds all items on the master lists attached to the customer this invoice is for. If any are in the invoice already, it doesn't add them again. It also does not delete any non-master list items already in the list
+* Search Bar - Filters the list of items on the customer invoice by item name _or_ code (so typing 'ace' would include an item with the name 'Acetazolamide' and code 'dia250t' and an item with the name 'Diamox' and code 'ace250t')
 * Finalise - Pressing will bring up the [finalise modal](#finalise)
+
+**Notes**
+* When a Customer Invoice is opened, we ensure it is either confirmed or finalised - if not we confirm it. This will only occur in rare cases when a new or suggested invoice syncs down from the central server. By confirming on opening, we enforce our policy to [avoid over-issuing stock](#placeholder-lines)
 
 #### Customers
 ![](images/customers.png)
+Shows a list of all names that are visible in the mobile store and are customers
+
+**Columns**
+* Code - The name's code (generally unique)
+* Name - The name's name
+* Invoices - The number of customer invoices that have been or are intended to be issued to that customer
+
+**Other Interface Features**
+* Search Bar - Filters customer list on name
+* Tapping any row will open [the page for that customer](#customer)
 
 #### Customer
 ![](images/customer.png)
+Details about the customer with a list of all their customer invoices
+
+**Columns**
+* ID - The unique serial number of the customer invoice (unique within the mobile store, not across a full mSupply installation)
+* Status - Whether the customer invoice is 'Finalised' or 'In Progress' (any status other than finalised)
+* Entered Date - The date the customer invoice was created
+* Items - The number of item lines on the customer invoice
+* Comment - An optional comment on the customer invoice
+
+**Other Interface Features**
+* Address - Address of the customer, if it has been entered
+* Code - Code of the customer, generally unique
+* New Invoice Button - Creates a new customer invoice for this customer, and takes you to the [edit page](#customer-invoice)
 
 #### Supplier Invoices
 ![](images/supplier-invoices.png)
+Shows a list of supplier invoices received by this store
+
+**Columns**
+* Invoice Number - The unique serial number of the supplier invoice (unique within the mobile store, not across a full mSupply installation)
+* Status - Whether the supplier invoice is 'Finalised' or 'In Progress' (any status other than finalised)
+* Entered Date - The date the supplier invoice was created
+* Comment - An optional comment on the supplier invoice
+
+**Other Interface Features**
+* Search Bar - Filters the list of supplier invoices on the invoice number
+
+**Notes**
+* All supplier invoices currently come from a single supplying store set on the sync server, so we don't bother with a 'Supplier' column
+* Entering supplier invoices manually is [currently unsupported](#manually-entering-a-supplier-invoice)
 
 #### Supplier Invoice
 ![](images/supplier-invoice.png)
+Shows details and allows review and modification of a supplier invoice
+
+**Columns**
+* Item Code - The code of the item on that line
+* Item Name - The name of the item on that line
+* Number Sent - The quantity (in [individual items](#pack-sizes)) of the item that was recorded as being sent out on the supplier's end. Generally comes from the customer invoice made by the central supplying store, which automatically generates a supplier invoice when it is a stock transfer
+* Number Received - The quantity of the item that arrived at the store. This is where the mSupply Mobile user is responsible for reviewing the stock that was delivered, and ensuring it matches the number in the sent column. If it doesn't, they can edit the number received so that their inventory is increased by the appropriate amount
+
+**Other Interface Features**
+* Entry Date - Date the invoice was created
+* Confirm Date - Date the invoice is confirmed, which generally doesn't happen until the user presses 'finalise' (supplier invoices from stock transfers are created as 'suggested')
+* Their Ref - A text field mapping on to transact.their_ref in mSupply. Most of the time will contain information about the customer invoice that is at the other end of the stock transfer that created this supplier invoice
+* Comment - A text field with an optional comment. Generally says 'Stock transfer'
+* Search Bar - Filters the list of items on the supplier invoice by item name _or_ code (so typing 'ace' would include an item with the name 'Acetazolamide' and code 'dia250t' and an item with the name 'Diamox' and code 'ace250t')
+* Finalise - Brings up the [finalise window](#finalise)
+
+**Notes**
+* When a Supplier Invoice is opened, we ensure it is either new, suggested, or finalised - if it is 'confirmed', we finalise it. This will only occur in rare cases when a confirmed invoice syncs down from the central server. By finalising on opening, we enforce our policy to avoid 'confirmed' supplier invoices - if someone were to reduce the amount of stock on a confirmed supplier invoice, but it had already been issued in a customer invoice, we would have to deal with a tricky situation.
 
 #### Requisitions
 ![](images/requisitions.png)
+Shows a list of requisitions placed/to be placed by this store against the supplying store (as defined on the mSupply server)
+
+**Columns**
+* Requisition Number - The unique serial number of the requisition (unique within the mobile store, not across a full mSupply installation)
+* Entered Date - The date the requisition was created
+* Items - The number of item lines currently on the requisition
+* Status - Whether the requisition is 'Finalised' or 'In Progress' (any status other than finalised)
+* Delete - Tap to select a given requisition for deletion. Can tap more than one to delete multiple requisitions at one time. Disabled for any requisition that is finalised. If one or more requisitions are selected for deletion, a confirmation modal will appear at the bottom of the screen, with the option to confirm or cancel
+
+**Other Interface Features**
+* Search Bar - Filters the list on the requisition number
+* New Requisition - Creates a new requisition and opens the [edit page](#requisition)
 
 #### Requisition
 ![](images/requisition.png)
+Shows details and allows editing of a requisition (unless it is finalised, when editing is disabled)
+
+**Columns**
+* Code - The code of the item on that line
+* Item Name - The name of the item on that line
+* Current Stock - The stock on hand for that item, in [individual items](#pack-sizes)
+* Monthly Use - The average monthly consumption of that item over the last three months, as determined by the dailyUsage multiplied by 30. Details described in the section on [Item.dailyUsage logic](#internal-functionality-of-database-types)
+* Suggested Qty - The number of [individual items](#pack-sizes) mSupply Mobile thinks should be ordered in order to maintain stock availability for at least the period in the 'Months Stock' section. For details on how the suggested quantity is calculated, see the [logic section](#internal-functionality-of-database-types)
+* Requested Qty - The amount of stock actually requested for that item
+* Remove - Tap to select a given item for deletion. Can tap more than one to delete multiple items at one time. If one or more items are selected for deletion, a confirmation modal will appear at the bottom of the screen, with the option to confirm or cancel
+
+**Other Interface Features**
+* Entry Date - The date this requisition was created
+* Entered By - The user who was logged in when the requisition was created
+* Months Stock - Number of months of cover required in stock, used to calculate suggested quantities. Tapping on the number or drop down arrow will open a selector allowing the user to change the months stock to a number between 1 and 6
+* Comment - Optional comment. Tapping on the underlined section or 'edit pencil' brings up a modal allowing the user to change the text
+* Search Bar - Filters the list of items on the requisition by item name _or_ code (so typing 'ace' would include an item with the name 'Acetazolamide' and code 'dia250t' and an item with the name 'Diamox' and code 'ace250t')
+* Create Automatic Order - Generates an order with all items that would run out of stock in the period the requisition covers, with suggested quantities automatically in the requested column. More details in the [logic section](#internal-functionality-of-database-types)
+* Use Suggested Quantities - Copies all of the values in the suggested quantity column to the requested quantity column
+* New Item - Opens [the new item modal](#add-item) to allow adding an item to the requisition
+* Add Master List Items - Adds all items in this store's master lists to the requisition
+* Finalise - Opens the [finalise modal](#finalise) for this requisition
 
 #### Stock
 ![](images/stock.png)
+Shows a list of stock, with details about inventory levels etc
+
+**Columns**
+* Item Code - The code of the item
+* Item Name - The name of the item
+* Stock On Hand - The quantity of stock currently available in the store's inventory. This automatically updates whenever a stocktake is done, stock is received into the store (supplier invoice is finalised), or stock is issued (a customer invoice is created/edited). Note that it does not include stock that may be physically in the store room, but is either a) on a supplier invoice that has not yet been finalised, or b) on a customer invoice and so allocated to be issued
+
+**Other Interface Features**
+* Search Bar - Filters the list of items on the requisition by item name _or_ code (so typing 'ace' would include an item with the name 'Acetazolamide' and code 'dia250t' and an item with the name 'Diamox' and code 'ace250t')
+* Tapping any row will expand the row to reveal extra details about the item
+    * Category - The lowest level (most fine grained) category the item belongs to, if any
+    * Department - The lowest level (most fine grained) department the item belongs to, if any
+    * Number of batches - The number of batches of this item are currently in stock
+    * Earliest expiry - The date the batch with the earliest expiry date should be used by (note, it may be in the past if there is expired stock in the store)
 
 #### Stocktakes
 ![](images/stocktakes.png)
+Shows a list of all stocktakes that are being done/have been done in this store
+
+**Columns**
+* Name - The name given to the stocktake
+* Created Date - The date the stocktake was created in mSupply Mobile
+* Status - Whether the stocktake is 'Finalised' or 'In Progress' (any status other than finalised)
+* Delete - Tap to select a given stocktake for deletion. Can tap more than one to delete multiple stocktakes at one time. Disabled for any stocktake that is finalised. If one or more stocktakes are selected for deletion, a confirmation modal will appear at the bottom of the screen, with the option to confirm or cancel
+
+**Other Interface Features**
+* Current/Past Toggle - Selecting Current shows all 'In Progress' stocktakes in the table and filters out all that are 'Finalised', while selecting 'Past' does the opposite
+* New Stocktake - Opens the [new stocktake page](#stocktake-manager) (does not actually create a new stocktake at this point)
 
 #### Stocktake Manager
 ![](images/new-stocktake.png)
+Used to edit the items in and title of a stocktake, either in the process of creating it or as a management tool during the stocktake
+
+**Columns**
+* Item Code - The code of the item
+* Item Name - The name of the item
+* Selected - Tapping will fill the checkbox in this column, and mark the item to be added to/retained in the stocktake. Tapping again will unfill the checkbox, and mark the item to be either not added or removed from the stocktake (depending on whether it is already in there). If one or more items are selected, a confirm modal will appear at the bottom of the page - see 'Other Interface Features' below
+
+**Other Interface Features**
+* Search Bar - Filters the list of items on the requisition by item name _or_ code (so typing 'ace' would include an item with the name 'Acetazolamide' and code 'dia250t' and an item with the name 'Diamox' and code 'ace250t')
+* Hide Stockouts - A toggle button. When toggled on, filters out any items that are currently out of stock from the list. If they were selected before the button was toggled on, they will remain selected. However, if All Items Selected is pressed when stockouts are hidden, they won't be selected
+* All Items Selected - A toggle button that will select all 
+
 
 #### Stocktake
 ![](images/stocktake.png)
+
+**Columns**
+* Item Code - The code of the item
+* Item Name - The name of the item
+* Snapshot Quantity - The stock on hand of the item at the time the stocktake was created. We take a snapshot
 
 #### Add Item
 ![](images/add-item.png)
@@ -463,6 +613,9 @@ Patients (or other 'names' that might be issued stock from a mobile store) must 
 
 #### Patient details
 Even if a name added centrally is a patient, with details like gender, age, etc., those details cannot be viewed in mobile. Mobile doesn't make any distinction between patients and other 'names' that can have stock issued to them.
+
+#### Placeholder Lines
+Invoices created within mSupply mobile are confirmed from the outset so that they have an effect on inventory, making it easy to ensure that across all customer invoices, no more stock is issued than is available. We don't allow for stock that is not available to be issued (i.e. no placeholder lines), and we avoid the situation where stock that is available will be issued across more than one customer invoice. There is a loophole in the logic that could create this situation: if a customer invoice is created as 'new' or 'suggested' centrally and syncs down, it could have more stock issued than is available. However, we assume that mobile stores are only ever active on a mobile app sync site, so this should never happen.
 
 That's it! Absolutely everything else is supported.
 I joke, please edit and add features here that people might expect but are missing.

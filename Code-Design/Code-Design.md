@@ -234,8 +234,23 @@ The process for **pushing locally changed records** up to the mSupply server is:
 * When the server acknowledges the HTTP request has got through, it deletes the successfully synced records from the sync queue, and starts this series of steps again
 
 The process to **pull centrally changed records** down from the mSupply server is:
-*
+* First checks how many records a ready to sync from the server, by sending a GET request to the /sync/v2/queued_records/count endpoint. If there are none left, it stops syncing (it's finished!)
+* Sends a GET request to the /sync/v2/queued_records endpoint, asking for up to 20 sync records representing central changes
+* Integrates the batch of records that came in
+    * Each record is sanity checked, to make sure it a) is of a data type we care about, b) contains all the expected fields to map onto our database, and c) contains some value in fields that cannot be empty, e.g. foreign key ID fields. 
+    * The sync record is then parsed and converted into a matching mSupply Mobile database object
+    * If the record is related to another record(s), we will attempt to fetch the related record from the app's database, and connect the two. However, if the related record doesn't exist (i.e. has not yet synced in), we will create a placeholder database to represent the related record(s). When that related record does sync in, its contents will simply override the placeholder database object we created, and it will remain connected. This allows us to maintain database relationships independent of sync order. For example, if a trans_line with a parent transact referred to in trans_line.transact_ID, and the transact has not yet synced down, we just make a stub transact with that ID. Then when a transact with that ID syncs in, the data in the stub we created is updated to match.
+* Sends a POST to the /sync/v2/acknowledged_records endpoint, with the IDs of the sync records just processed in the body. This tells the server that the sync records have been consumed, so it can delete them from its queue, safe in the knowledge the changes are saved in the app
 
+#### Sync Gotchas
+There are some things that could be improved about sync, and some places to be careful. Here is what you need to be aware of:
+* Malformed records may break/crash the app. While we sanity check to ensure incoming sync records have the expected fields, we do not sanity check the value itself. If a record were to have all the appropriate fields, with some content in those that require content, but values that for some reason don't fit logically into their field, we won't detect it. For example 'true' in a field that expects a number, 'Hello' in a field that expects a boolean, or 'I like eating cake' in a field that is used as an ID will all break things. So far our sanity checking has been all that is required, but if an app is crashing every ten minutes, it may be because of malformed records coming from the the sync server.
+* If mSupply ever adds any special statuses, it will break the app. We support 'nw, 'sg', 'cn', 'fn', 'wp', and 'wf'. These last two only have basic support, the app will actually convert them to one of the first four - see [this discussion](https://github.com/sussol/mobile/pull/391) for details
+* Data that is around from earlier versions of mSupply, including the old mobile, may not sync perfectly, e.g. see [issue 381](https://github.com/sussol/mobile/issues/381) 
+* Stocktakes made centrally may not sync down properly, see [issue 371](https://github.com/sussol/mobile/issues/371)
+
+#### Manually Forcing Sync
+You actually don't have to wait 10 minutes for an app to sync, you can manually force it by putting the app into [admin mode](#admin-mode) and then tapping on the sync icon.
 
 ## Pages
 Other than the root menu, each page in the app extends the generic page in the react-native-generic-table-page npm package (which is [maintained by Sussol](https://github.com/sussol/react-native-generic-table-page)). Each page defines 
@@ -314,3 +329,27 @@ Adding support for a new language is easy, just add it to languageKeys in the lo
 The widgets module is a collection of odds and sods, all of them UI components that are self contained, not specific to a particular page, and can be reused. A few examples: PageButton, SyncState, ToggleBar, and the various Modals (ConfirmModal, FinaliseModal, etc.) 
 
 If any are needed for other projects, they can easily have their last dependencies (usually on globalStyles) broken, and be pulled out into their own repo with an associated npm package.
+
+## Unsupported Features
+Here is a list of things that people may expect to work in mSupply Mobile, but at this stage are unsupported:
+
+#### Stock transfers between mobile sites
+If one mobile site makes a customer invoice for another mobile site, the stock will not be automatically transferred. Instead, the stock will go out of the supplying site, but no supplier invoice will be generated for the receiving site. For this reason, anyone setting up mobile must be careful not to make names that are attached to stores visible in a mobile site - this makes it too easy for them to create a customer invoice without the appropriate supplier invoice showing up on the other side. A good solution to this problem would be to have the sync server respond centrally, by detecting customer invoices created by mobile that have a store as the recipient, and generating a supplier invoice at that point.
+
+#### Making a requisition to an alternative store
+Requisitions created in the mSupply Mobile app are all directed to the supplying store, as set up in the preferences on the sync server. Mobile users cannot make requisitions for any other store. 
+
+#### Receiving a requisition 
+Even if a requisition is made against a mobile store using a desktop computer, it could not be accessed in mobile. We have no UI or process for a mobile site taking the role of a supplying store, and receiving and responding to requisitions.
+
+#### Manually entering a supplier invoice
+Supplier invoices show up in mobile as if by magic. They are all generated centrally by the server or someone on a desktop, and almost always as the result of a stock transfer to that store. Mobile users cannot enter supplier invoices manually - the workaround is to create a new stocktake and add the appropriate amount of incoming items to the current stock count.
+
+That's it! Absolutely everything else is supported.
+I joke, please add features here that people might expect but are missing.
+
+## Admin Mode
+We have a special admin mode that allows access to 
+* The [Realm Explorer](#realm-explorer) page, for viewing the contents of the app database
+* [Manually syncing](#manual-sync)
+To get into admin mode, press and hold the mSupply logo in the middle of the navigation bar for at least 5 seconds. Do the same again to get out of it (please don't forget!)

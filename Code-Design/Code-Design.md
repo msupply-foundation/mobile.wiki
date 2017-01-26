@@ -144,30 +144,77 @@ Realm provides the ability to define a class that extends Realm.Object, which ad
 We define a class for the majority of data types. These classes provide access to derived data, e.g. the Item class defines totalQuantity by adding all of the quantities of its ItemBatch children (mobile equivalent of item_lines).
 
 These classes are also where we keep the business logic of the application; as described at the [top of this page](#ui/logic-split), instances of each database type are responsible for carrying out any effects of changes to the data. The following is a non-exhaustive list of the most important logic:
-* **Item.addBatchIfUnique, ItemBatch.addTransactionBatchIfUnique, etc.** - Adds the given child to the parent, so long as a child with the given id is not already in there
-* **ItemBatch.dailyUsage** - Derived data which returns the average daily consumption for this ItemBatch over the last three months, by summing the consumption in all transactions confirmed within that period. Accounts for recently added ItemBatches by only dividing by the number of days since the earliest transaction, if that was within the last three months
-* **ItemStoreJoin.destructor**, NameStoreJoin.destructor - Called when an ItemStoreJoin/NameStoreJoin object is deleted (e.g. by sync), the destructor cleans up by making the related Item/Name no longer visible in the app (in fact this clean up on delete is the only reason we keep ItemStoreJoin and NameStoreJoin records, the actual joining functionality is controlled by the isVisible fields of Item and Name respectively)
-* **MasterListNameJoin.destructor** - Called when a MasterListNameJoin object is deleted (e.g. by sync), the destructor cleans up by removing the related MasterList from the related Name (this is the only reason we keep MasterListNameJoin records, the actual joining is maintained in the Name.masterLists field)
-* **NumberSequence.getNextNumber** - Gets the next number in the sequence, first looking in its numbersToReuse field, and if none are there, incrementing the current highest number used and returning that
-* **NumberSequence.reuseNumber** - creates a new NumberReuse record with the given number, and adds it to this number sequence's numbersToReuse field (after performing some sanity checks)
-* **Requisition.addItemsFromMasterList** - adds a new RequisitionItem to this requisition for each item in this store's master lists
-* **Requisition.setRequestedToSuggested** - copies all the suggested order values across to be the required valued (i.e. those ordered)
-* **Requisition.pruneRedundantItems** - removes all RequisitionItems with 0 as their required quantity
-* **Requisition.createAutomaticOrder** - calls the three preceding methods in that order, with the result being a requisition of all items that need some amount >0 ordered, with the required quantities all set, ready to finalise. This provides a very fast way to generate and place an order
-* **Requisition.finalise** - prunes off any items that have 0 required quantity, and sets the status to finalised
-* **RequisitionItem.suggestedQuantity** - derives and returns the suggested quantity by multiplying the average daily usage of the related Item by the days to supply of the parent Requisition and subtracting the stock on hand of the related Item. Note that the daily usage and stock on hand are snapshot at the time the Requisition is created.
-* **Stocktake.setItemsById** - sets the stocktake items attached to this stocktake, based on the array of item ids
-* **Stocktake.finalise** - adjusts the inventory by creating an incoming transaction filled with any items that are increased, and an outgoing transaction filled with any items that are decreased, and finalising the transactions so they make the appropriate adjustments to individual items' inventory. Finally sets the status of the Stocktake to finalised
-* **StocktakeItem.destructor** - ensures the parent Stocktake is not finalised, and throws an error if it is
-* **StocktakeItem.isReducedBelowMinimum** - returns true if this stocktake item's counted quantity would reduce the amount of stock in inventory to negative levels, if it were finalised.
-* **StocktakeItem.applyBatchAdjustments** - 
-* **Transaction.addItemsFromMasterList** - adds a new TransactionItem to this Transaction for each Item in the associated Name's master lists
-* **Transaction.removeItemsById** - removes the TransactionItems with the given ids from this Transaction, along with all the associated batches
-* **Transaction.confirm** - increases or decreases the associated item batches (depending on whether it is a customer or supplier invoice), and sets the status to confirmed
-* **Transaction.finalise** - first confirms (making the inventory adjustments) then prunes off any items with 0 total quantity, and sets the status to finalised
-* **TransactionItem.setTotalQuantity** - sets the quantity for the current item by applying the difference to the shortest expiry batches possible, which in turn will adjust inventory if the transaction is confirmed
-* **TransactionBatch.usage** - get the amount of consumption this TransactionBatch represents
-* **TransactionBatch.setTotalquantity** - sets the quantity of this TransactionBatch, and if it belongs to a confirmed Transaction, adjusts inventory accordingly
+
+**Item.addBatchIfUnique, ItemBatch.addTransactionBatchIfUnique, etc.**
+Adds the given child to the parent, so long as a child with the given id is not already in there
+
+**ItemBatch.dailyUsage** 
+Derived data which returns the average daily consumption for this ItemBatch over the last three months, by summing the consumption in all transactions confirmed within that period. Accounts for recently added ItemBatches by only dividing by the number of days since the earliest transaction, if that was within the last three months
+
+**ItemStoreJoin.destructor** NameStoreJoin.destructor**
+Called when an ItemStoreJoin/NameStoreJoin object is deleted (e.g. by sync), the destructor cleans up by making the related Item/Name no longer visible in the app (in fact this clean up on delete is the only reason we keep ItemStoreJoin and NameStoreJoin records, the actual joining functionality is controlled by the isVisible fields of Item and Name respectively)
+
+**MasterListNameJoin.destructor**
+Called when a MasterListNameJoin object is deleted (e.g. by sync), the destructor cleans up by removing the related MasterList from the related Name (this is the only reason we keep MasterListNameJoin records, the actual joining is maintained in the Name.masterLists field)
+
+**NumberSequence.getNextNumber**
+Gets the next number in the sequence, first looking in its numbersToReuse field, and if none are there, incrementing the current highest number used and returning that
+
+**NumberSequence.reuseNumber**
+Creates a new NumberReuse record with the given number, and adds it to this number sequence's numbersToReuse field (after performing some sanity checks)
+
+**Requisition.addItemsFromMasterList**
+Adds a new RequisitionItem to this requisition for each item in this store's master lists
+
+**Requisition.setRequestedToSuggested** 
+Copies all the suggested order values across to be the required valued (i.e. those ordered)
+
+**Requisition.pruneRedundantItems** 
+Removes all RequisitionItems with 0 as their required quantity
+**Requisition.createAutomaticOrder**
+Calls the three preceding methods in that order, with the result being a requisition of all items that need some amount >0 ordered, with the required quantities all set, ready to finalise. This provides a very fast way to generate and place an order
+
+**Requisition.finalise** 
+Prunes off any items that have 0 required quantity, and sets the status to finalised
+
+**RequisitionItem.suggestedQuantity** 
+Derives and returns the suggested quantity by multiplying the average daily usage of the related Item by the days to supply of the parent Requisition and subtracting the stock on hand of the related Item. Note that the daily usage and stock on hand are snapshot at the time the Requisition is created.
+
+**Stocktake.setItemsById** 
+Sets the stocktake items attached to this stocktake, based on the array of item ids
+
+**Stocktake.finalise** 
+Adjusts the inventory by creating an incoming transaction filled with any items that are increased, and an outgoing transaction filled with any items that are decreased, and finalising the transactions so they make the appropriate adjustments to individual items' inventory and deal with all the batch allocation (see the section on [dealing with batches](#dealing-with-batches-and-expiry-dates)). Finally sets the status of the Stocktake to finalised
+
+**StocktakeItem.destructor** 
+Ensures the parent Stocktake is not finalised, and throws an error if it is
+
+**StocktakeItem.isReducedBelowMinimum**
+Returns true if this stocktake item's counted quantity would reduce the amount of stock in inventory to negative levels, if it were finalised.
+
+**StocktakeItem.applyBatchAdjustments**
+Because the transaction deals with allocating the adjustments made in a stocktake to the appropriate batches at the time the stocktake is finalised, we needed a way to then take that allocation and apply it to the batches that were snapshot into the stocktake, without unnecessarily duplicating the same allocation logic (which is slightly complex and would easily get out of sync - best to have it in one place.)
+
+**Transaction.addItemsFromMasterList** 
+Adds a new TransactionItem to this Transaction for each Item in the associated Name's master lists
+
+**Transaction.removeItemsById** 
+Removes the TransactionItems with the given ids from this Transaction, along with all the associated batches
+
+**Transaction.confirm**
+Increases or decreases the associated item batches (depending on whether it is a customer or supplier invoice), and sets the status to confirmed. Given that the app doesn't expose batch information, the transaction uses what I call 'pessimistic FEFO' to increase/decrease the appropriate batches, as a best guess of how the people in the warehouse or clinic would actually have done it. See the section on [dealing with batches](#dealing-with-batches-and-expiry-dates) for details.
+
+**Transaction.finalise** 
+First confirms (making the inventory adjustments including appropriate [batch allocation](#dealing-with-batches-and-expiry-dates)) then prunes off any items with 0 total quantity, and sets the status to finalised
+
+**TransactionItem.setTotalQuantity** 
+Sets the quantity for the current item by applying the difference to the shortest expiry batches possible, which in turn will adjust inventory if the transaction is confirmed
+
+**TransactionBatch.usage** 
+Get the amount of consumption this TransactionBatch represents
+
+**TransactionBatch.setTotalquantity** 
+Sets the quantity of this TransactionBatch, and if it belongs to a confirmed Transaction, adjusts inventory accordingly
 
 #### Change Notifications
 The sussol maintained extension to realm, [react-native-database](https://github.com/sussol/react-native-database) was written to add fine-grained change notifications. 
@@ -345,8 +392,20 @@ Even if a requisition is made against a mobile store using a desktop computer, i
 #### Manually entering a supplier invoice
 Supplier invoices show up in mobile as if by magic. They are all generated centrally by the server or someone on a desktop, and almost always as the result of a stock transfer to that store. Mobile users cannot enter supplier invoices manually - the workaround is to create a new stocktake and add the appropriate amount of incoming items to the current stock count.
 
+#### Dealing with batches and expiry dates
+We made a conscious decision not to clutter or confuse things with batch numbers and expiries in the mobile app. It does maintain knowledge of the batch details under the hood, but no information about this is ever exposed to an mSupply Mobile user. The way batches are dealt with internally is by assuming the store follows FEFO (first expiry, first out) principles. 
+* Whenever a customer invoice is created, the stock issued from it will be taken from the batch(es) with the nearest expiry date. 
+* Supplier invoices sync down with batch information already recorded in mSupply Desktop/Server, however if the mobile user disputes how much was sent, and edits the amount being received, this will be treated pessimistically: if there is more than expected, it will be added to the batch with the shortest shelf life, if there is less, it will come off the batch(es) with the longest shelf life.
+* Stocktakes will also take this pessimistic view. If a stocktake decreases stock, it will be taken from the batch(es) with the longest shelf life. If it increases stock, it will be added to the batch with the shortest shelf life, unless there are no batches of the given item, in which case a batch will be created with no batch number or expiry date. These no-expiry batches are considered to have the shortest shelf life when making the above decisions (this way they will be issued first in customer invoices, and be cleared out of the system as quickly as possible)
+
+#### Adding patients/names
+Patients (or other 'names' that might be issued stock from a mobile store) must be added centrally. There is no interface for adding them from within the mobile app. When added centrally, and made 'visible' in a given mobile store, they will sync down and become available within the app.
+
+#### Patient details
+Even if a name added centrally is a patient, with details like gender, age, etc., those details cannot be viewed in mobile. Mobile doesn't make any distinction between patients and other 'names' that can have stock issued to them.
+
 That's it! Absolutely everything else is supported.
-I joke, please add features here that people might expect but are missing.
+I joke, please edit and add features here that people might expect but are missing.
 
 ## Admin Mode
 We have a special admin mode that allows access to 

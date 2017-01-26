@@ -145,75 +145,75 @@ We define a class for the majority of data types. These classes provide access t
 
 These classes are also where we keep the business logic of the application; as described at the [top of this page](#ui/logic-split), instances of each database type are responsible for carrying out any effects of changes to the data. The following is a non-exhaustive list of the most important logic:
 
-**Item.addBatchIfUnique, ItemBatch.addTransactionBatchIfUnique, etc.**
+**Item.addBatchIfUnique, ItemBatch.addTransactionBatchIfUnique, etc.**   
 Adds the given child to the parent, so long as a child with the given id is not already in there
 
-**ItemBatch.dailyUsage** 
+**ItemBatch.dailyUsage**    
 Derived data which returns the average daily consumption for this ItemBatch over the last three months, by summing the consumption in all transactions confirmed within that period. Accounts for recently added ItemBatches by only dividing by the number of days since the earliest transaction, if that was within the last three months
 
-**ItemStoreJoin.destructor** NameStoreJoin.destructor**
+**ItemStoreJoin.destructor** NameStoreJoin.destructor**   
 Called when an ItemStoreJoin/NameStoreJoin object is deleted (e.g. by sync), the destructor cleans up by making the related Item/Name no longer visible in the app (in fact this clean up on delete is the only reason we keep ItemStoreJoin and NameStoreJoin records, the actual joining functionality is controlled by the isVisible fields of Item and Name respectively)
 
-**MasterListNameJoin.destructor**
+**MasterListNameJoin.destructor**   
 Called when a MasterListNameJoin object is deleted (e.g. by sync), the destructor cleans up by removing the related MasterList from the related Name (this is the only reason we keep MasterListNameJoin records, the actual joining is maintained in the Name.masterLists field)
 
-**NumberSequence.getNextNumber**
+**NumberSequence.getNextNumber**   
 Gets the next number in the sequence, first looking in its numbersToReuse field, and if none are there, incrementing the current highest number used and returning that
 
-**NumberSequence.reuseNumber**
+**NumberSequence.reuseNumber**   
 Creates a new NumberReuse record with the given number, and adds it to this number sequence's numbersToReuse field (after performing some sanity checks)
 
-**Requisition.addItemsFromMasterList**
+**Requisition.addItemsFromMasterList**   
 Adds a new RequisitionItem to this requisition for each item in this store's master lists
 
-**Requisition.setRequestedToSuggested** 
+**Requisition.setRequestedToSuggested**    
 Copies all the suggested order values across to be the required valued (i.e. those ordered)
 
-**Requisition.pruneRedundantItems** 
+**Requisition.pruneRedundantItems**    
 Removes all RequisitionItems with 0 as their required quantity
-**Requisition.createAutomaticOrder**
+**Requisition.createAutomaticOrder**   
 Calls the three preceding methods in that order, with the result being a requisition of all items that need some amount >0 ordered, with the required quantities all set, ready to finalise. This provides a very fast way to generate and place an order
 
-**Requisition.finalise** 
+**Requisition.finalise**    
 Prunes off any items that have 0 required quantity, and sets the status to finalised
 
-**RequisitionItem.suggestedQuantity** 
+**RequisitionItem.suggestedQuantity**    
 Derives and returns the suggested quantity by multiplying the average daily usage of the related Item by the days to supply of the parent Requisition and subtracting the stock on hand of the related Item. Note that the daily usage and stock on hand are snapshot at the time the Requisition is created.
 
-**Stocktake.setItemsById** 
+**Stocktake.setItemsById**    
 Sets the stocktake items attached to this stocktake, based on the array of item ids
 
-**Stocktake.finalise** 
+**Stocktake.finalise**    
 Adjusts the inventory by creating an incoming transaction filled with any items that are increased, and an outgoing transaction filled with any items that are decreased, and finalising the transactions so they make the appropriate adjustments to individual items' inventory and deal with all the batch allocation (see the section on [dealing with batches](#dealing-with-batches-and-expiry-dates)). Finally sets the status of the Stocktake to finalised
 
-**StocktakeItem.destructor** 
+**StocktakeItem.destructor**    
 Ensures the parent Stocktake is not finalised, and throws an error if it is
 
-**StocktakeItem.isReducedBelowMinimum**
+**StocktakeItem.isReducedBelowMinimum**   
 Returns true if this stocktake item's counted quantity would reduce the amount of stock in inventory to negative levels, if it were finalised.
 
-**StocktakeItem.applyBatchAdjustments**
+**StocktakeItem.applyBatchAdjustments**   
 Because the transaction deals with allocating the adjustments made in a stocktake to the appropriate batches at the time the stocktake is finalised, we needed a way to then take that allocation and apply it to the batches that were snapshot into the stocktake, without unnecessarily duplicating the same allocation logic (which is slightly complex and would easily get out of sync - best to have it in one place.)
 
-**Transaction.addItemsFromMasterList** 
+**Transaction.addItemsFromMasterList**    
 Adds a new TransactionItem to this Transaction for each Item in the associated Name's master lists
 
-**Transaction.removeItemsById** 
+**Transaction.removeItemsById**    
 Removes the TransactionItems with the given ids from this Transaction, along with all the associated batches
 
-**Transaction.confirm**
+**Transaction.confirm**   
 Increases or decreases the associated item batches (depending on whether it is a customer or supplier invoice), and sets the status to confirmed. Given that the app doesn't expose batch information, the transaction uses what I call 'pessimistic FEFO' to increase/decrease the appropriate batches, as a best guess of how the people in the warehouse or clinic would actually have done it. See the section on [dealing with batches](#dealing-with-batches-and-expiry-dates) for details.
 
-**Transaction.finalise** 
+**Transaction.finalise**    
 First confirms (making the inventory adjustments including appropriate [batch allocation](#dealing-with-batches-and-expiry-dates)) then prunes off any items with 0 total quantity, and sets the status to finalised
 
-**TransactionItem.setTotalQuantity** 
+**TransactionItem.setTotalQuantity**    
 Sets the quantity for the current item by applying the difference to the shortest expiry batches possible, which in turn will adjust inventory if the transaction is confirmed
 
-**TransactionBatch.usage** 
+**TransactionBatch.usage**    
 Get the amount of consumption this TransactionBatch represents
 
-**TransactionBatch.setTotalquantity** 
+**TransactionBatch.setTotalquantity**    
 Sets the quantity of this TransactionBatch, and if it belongs to a confirmed Transaction, adjusts inventory accordingly
 
 #### Change Notifications

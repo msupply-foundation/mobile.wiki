@@ -238,7 +238,6 @@ To subscribe to notifications of changes:
 Realm now support fine-grained notifications internally, so at some point we should swap over to using their notification system (see [the docs](https://realm.io/docs/react-native/latest/#notifications)). The main flaw with our home-baked solution is that any changes that are made using the implicit 'assignment within a write' do not call the change listeners. Instead we rely on programmers to call database.save as described above. There is an issue for changing to use realm's solution [here](https://github.com/sussol/mobile/issues/47).
 
 ## Synchronisation
-![The sync status icon when sync has been functioning normally](images/sync-enabled.png)![The sync status icon when the last sync failed](images/sync-error.png)
 
 mSupply Mobile syncs with an mSupply server whenever there is internet available. It does this using virtually the same mechanism as satellite sync sites in a desktop/server based sync setup. See the mSupply manual and documentation for detailed information about that.
 
@@ -299,6 +298,14 @@ There are some things that could be improved about sync, and some places to be c
 * If mSupply ever adds any special statuses, it will break the app. We support 'nw, 'sg', 'cn', 'fn', 'wp', and 'wf'. These last two only have basic support, the app will actually convert them to one of the first four - see [this discussion](https://github.com/sussol/mobile/pull/391) for details
 * Data that is around from earlier versions of mSupply, including the old mobile, may not sync perfectly, e.g. see [issue 381](https://github.com/sussol/mobile/issues/381) 
 * Stocktakes made centrally may not sync down properly, see [issue 371](https://github.com/sussol/mobile/issues/371)
+
+#### Sync Indicator
+![The sync status icon when sync has been functioning normally](images/sync-enabled.png)![The sync status icon when the last sync failed](images/sync-error.png)
+
+Pages that don't represent editable records all have a sync indicator on the far right of the navigation bar. Where a page has a finalise button, this takes precedence, so the sync indicator is not displayed. The sync indicator shows either: 
+* Sync Enabled - Meaning it functioned correctly on the last attempt, but is not currently syncing
+* Sync In Progress - Meaning it is currently attempting to sync
+* Sync Error - Meaning the last attempt to sync with the server failed. It also displays the date of this attempt
 
 #### Manually Forcing Sync
 You actually don't have to wait 10 minutes for an app to sync, you can manually force it by putting the app into [admin mode](#admin-mode) and then tapping on the sync icon.
@@ -366,8 +373,8 @@ Presents a list of customers to create the invoice for
 Show details and allows editing of a customer invoice (unless it is finalised, when editing is disabled)
 
 **Columns**
-* Item Code
-* Item Name
+* Item Code - The code of the item
+* Item Name - The name of the item
 * Available Stock - The stock on hand that is available for issue, i.e. not already accounted for in other customer invoices. This is essentially the maximum quantity of each item that could be issued in this customer invoice. 
 * Quantity - The amount of stock being issued. Quantities in mSupply mobile are in [individual items](#pack-sizes)
 * Remove - Tap to select a given item for deletion. Can tap more than one to delete multiple items at one time. If one or more items are selected for deletion, a confirmation modal will appear at the bottom of the screen, with the option to confirm or cancel
@@ -535,24 +542,76 @@ Used to edit the items in and title of a stocktake, either in the process of cre
 * Selected - Tapping will fill the checkbox in this column, and mark the item to be added to/retained in the stocktake. Tapping again will unfill the checkbox, and mark the item to be either not added or removed from the stocktake (depending on whether it is already in there). If one or more items are selected, a confirm modal will appear at the bottom of the page - see 'Other Interface Features' below
 
 **Other Interface Features**
-* Search Bar - Filters the list of items on the requisition by item name _or_ code (so typing 'ace' would include an item with the name 'Acetazolamide' and code 'dia250t' and an item with the name 'Diamox' and code 'ace250t')
+* Search Bar - Filters the list of items in the table by item name _or_ code (so typing 'ace' would include an item with the name 'Acetazolamide' and code 'dia250t' and an item with the name 'Diamox' and code 'ace250t')
 * Hide Stockouts - A toggle button. When toggled on, filters out any items that are currently out of stock from the list. If they were selected before the button was toggled on, they will remain selected. However, if All Items Selected is pressed when stockouts are hidden, they won't be selected
-* All Items Selected - A toggle button that will select all 
-
+* All Items Selected - A toggle button that will select/deselect all the items currently visible in the table.
+    * If there is nothing typed in the search bar and 'Hide Stockouts' is off
+        * If there is one or more line that is not yet selected, it will appear 'off' (no colour fill), and tapping it will select all items in the store
+        * If all items are selected, it will appear 'on' (background filled with orange), and tapping it will deselect all items in the store
+    * If there is something typed in the search bar and/or 'Hide Stockouts' is on, i.e. the table is showing a subset of items in the store
+        * If there is one or more item in the subset that is not yet selected, it will appear 'off' (no colour fill), and tapping it will select all items in the subset, without affecting items that are not yet selected but filtered out of view
+        * If all items in the subset are selected, it will appear 'on' (background filled with orange), and tapping it will deselect all items in the subset, without affecting items that are selected but filtered out of view
+* Confirm Modal - A small modal will appear at the bottom of the page whenever at least one item is selected.
+    * It has an editable text field to edit the title of the Stocktake
+    * It has a button reading either 'Create' or 'Confirm', depending on whether or not the stocktake is brand new
+    * On a brand new stocktake, if the user does not enter any text in the title text field before pressing 'Create', it will be created with the title 'Stocktake [current date and time]'
+    * A brand new stocktake is only created at the point the user presses 'Create'. If a user navigates back out of the page before that, the stocktake will not exist
+    * Similarly, if the user navigates back out of the manage page of an existing stocktake without pressing 'Confirm', any changes will not be applied
+    * It will disappear if no items are selected, so you cannot have a stocktake with no items
 
 #### Stocktake
 ![](images/stocktake.png)
+Shows details and allows editing of a stocktake (unless it is finalised, when editing is disabled)
 
 **Columns**
 * Item Code - The code of the item
 * Item Name - The name of the item
-* Snapshot Quantity - The stock on hand of the item at the time the stocktake was created. We take a snapshot
+* Snapshot Quantity - The stock on hand of the item at the time the item was added to the stocktake (often at the point the stocktake was created). We take a snapshot on the basis that no stock is issued or received between the time the item is added to the stocktake and the time it is counted, but stock may be issued/received between the time it is counted and the time it is entered into mSupply Mobile. By taking a snapshot, we can use the difference between the snapshot and counted quantities and apply that to the current stock levels as an inventory adjustment
+* Actual Quantity - The amount of stock counted actually counted in the store, in [individual items](#pack-sizes)
+* Difference - Shows the positive or negative difference between the snapshot and actual quantities, indicating the inventory adjustment that will be made when the stocktake is finalised. This was added to clear up confusion for users about whether to enter the total quantity or the difference in the 'Actual Quantity' column
+
+**Other Interface Features**
+* Search Bar - Filters the list of items on the stocktake by item name _or_ code (so typing 'ace' would include an item with the name 'Acetazolamide' and code 'dia250t' and an item with the name 'Diamox' and code 'ace250t')
+* Manage Stocktake - Opens the [stocktake manager](#stocktake-manager) for this stocktake, allowing the user to add or remove items from the stocktake, and edit the title
+* Finalise - Opens the [finalise modal](#finalise) for this requisition
 
 #### Add Item
 ![](images/add-item.png)
+Allows the user to search for and select an item to add to the invoice or requisition.
+
+**Columns**
+* Item Name - The full name of each item
+* Stock on Hand - The amount of stock of each item that is currently in stock
+
+**Other Interface Features**
+* Search Bar - Filters the list of items in the list by item name _or_ code (so typing 'ace' would include an item with the name 'Acetazolamide' and code 'dia250t' and an item with the name 'Diamox' and code 'ace250t'). The cursor is in the search bar by default when the modal opens.
+* Close X - Tapping will close the selector without adding any items
+* Tapping any row will add the item to the invoice or requisition. Note that if the cursor is in the search bar, the user will need to tap twice, once to unfocus from the search bar, and again to actually select the item
+
+**Notes**
+* Only one item can be added at a time through this selector - it might be nice to have a multiple item selection interface
 
 #### Finalise
 ![](images/finalise-stocktake.png)
+A modal that controls finalising invoices/stocktakes/requisitions. Will start by checking if the record is ready to be finalised, and if not, show an error message with information on how to correct the problem. Otherwise it shows a message about the effects of finalising.
+
+**Interface Features**
+* If there is an error, i.e. the record is not ready to be finalised (for the logic, see 'Notes' below)
+    * Error Message - a custom message depending on the issue, with information to help the user fix it
+    * 'Got It' Button - pressing will dismiss the modal but not affect the record
+* If there is no error, i.e. the record is ready to be finalised
+    * Message - a custom message with information on the effects of finalising that type of record
+    * Cancel Button - pressing will dismiss the modal but not affect the record
+    * Confirm Button - pressing will finalise the record, locking it for future editing. A loading spinner will appear while this is happening, and then the modal will be dismissed, revealing the locked record behind it
+* Close X - Appears whether or not there is an error. Pressing will dismiss the modal but not affect the record
+
+**Notes**
+* Each type of record has different criteria to be ready for finalisation
+    * All Types - Need at least one item line
+    * Customer Invoices - Needs at least one item line with a number greater than 0 in the quantity to issue column
+    * Supplier Invoices - No criteria! As there isn't much a mobile user can do, they are created centrally
+    * Requisitions - Needs at least one item line with a number greater than 0 in the required quantity column
+    * Stocktakes - Needs to have at least one item line with a number in the counted quantity column, and for no item to be reduced by more than is in stock at the time of finalising (we don't want to send stock negative, this situation doesn't make sense!)
 
 #### Realm Explorer
 ![](images/realm-explorer.png)
@@ -564,8 +623,19 @@ This is only displayed in [admin mode](#admin-mode) and provides a way to look a
 
 #### First Use/Initial Sync
 ![](images/first-sync-progress.png)
+The first time the user opens the app (or any time the locally stored data is wiped, see [changing sync details](#changing-sync-site-details)).
 
-* If there is an error (did not authenticate, server stopped responding, bad sync record, etc.), the error message will display in the 'Connect' button, ending with 'Tap to retry.' Tapping this button will resume the sync from the point it got to before the error occurred, so if it had already synced 1500 out of 2000 records, it won't have to sync them all again - just the 500 still to go.
+**Interface Features**
+* Primary Server URL - An editable text field to enter the URL of the mSupply server that this tablet will sync with. This should include the https:// and the :port (unless the port is the standard HTTPS 443). Obviously all syncing should be done over HTTPS
+* Sync Site Name - An editable text field to enter the name of the sync site that this app represents, as set up on the server in mSupply's 'Synchronise' preferences
+* Sync Site Password - An editable text field to enter the password of the sync site that this app represents, as set up on the server in mSupply's 'Synchronise' preferences
+* Sync Indicator - Shows the status of sync: during sync it is darkly coloured, if there is an error it becomes lighter grey
+* Connect Button
+    * Is disabled until some text has been entered in all three fields
+    * Tapping begins the app's initialisation sync, getting all data required for that site
+    * Once sync is underway the connect button and all fields are disabled
+    * While syncing, the number of records remaining will be displayed inside the button as a progress indicator
+    * If there is an error (did not authenticate, server stopped responding, bad sync record, etc.), the error message will display in the 'Connect' button, ending with 'Tap to retry.' Tapping this button will resume the sync from the point it got to before the error occurred, so if it had already synced 1500 out of 2000 records, it won't have to sync them all again - just the 500 still to go.
 
 ## Settings
 Settings are kept in the realm database along with the rest of the data. However, they have a different interface to the database, so that a.) settings are easier to add, retrieve, and edit, and b.) we could swap out where they are kept but keep the interface if we wanted (encapsulation!) The repo (and npm package) that sussol maintains, [react-native-database](https://github.com/sussol/react-native-database), provides this settings interface. 
@@ -616,6 +686,9 @@ Even if a name added centrally is a patient, with details like gender, age, etc.
 
 #### Placeholder Lines
 Invoices created within mSupply mobile are confirmed from the outset so that they have an effect on inventory, making it easy to ensure that across all customer invoices, no more stock is issued than is available. We don't allow for stock that is not available to be issued (i.e. no placeholder lines), and we avoid the situation where stock that is available will be issued across more than one customer invoice. There is a loophole in the logic that could create this situation: if a customer invoice is created as 'new' or 'suggested' centrally and syncs down, it could have more stock issued than is available. However, we assume that mobile stores are only ever active on a mobile app sync site, so this should never happen.
+
+#### Changing Sync Site Details
+The first time the app is opened, the user is presented with the [first use page](#first-use/initial-sync). Once this initial sync has successfully completed, the Sync Server URL, Sync Site Name, and Sync Site Password are locked in, and can't be changed. This is partially what is easy, but also a considered decision: adding the ability to change sync details after the initial sync opens up the possibility of having a tablet with the data of one site/store, and then getting mucked up by changing to get the data of another site/store or even from another sync server. The safe way is therefore to wipe all data and sync the initial dump in fresh. We don't have to provide an additional interface to do this, as you can wipe all data through the app manager within Android settings, and the next time you open mSupply Mobile it will be at the first use page. Having to go through this route rather than make it part of our standard interface also prevents any user from accidentally wiping everything.
 
 That's it! Absolutely everything else is supported.
 I joke, please edit and add features here that people might expect but are missing.

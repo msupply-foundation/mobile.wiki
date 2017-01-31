@@ -76,7 +76,7 @@ On the login page, there is also a Language button at the bottom left.
 * Pressing this brings up a language selector modal, allowing the user to choose the current language the app is presented in.
 
 ## Database
-The app keeps all data in local storage on the device, so that it is accessible offline. We use [realm](http://realm.io/docs/react-native/latest/) as our database, because it
+The app keeps all data in local storage on the device, so that it is accessible offline. We use [realm](https://realm.io/docs/javascript/latest/) as our database, because it
 * Is built and optimised specifically for mobile hardware
 * Has tight integration with react-native so we don't need to play with native code
 * Works on both android and iOS
@@ -121,7 +121,7 @@ The full list of data types:
 For the fields in each, see the Schema in /database/schema.js or at the bottom of each file for those with classes defined, e.g. ```Item.Schema at the bottom of database/DataTypes/Item.js``` (no point in keeping the details here to go out of date as they are pretty clear in the code)
 
 #### Working with the Database
-Realm is a bit different to other databases, but I think it's easier than most once you've learnt it. Below are the functions you'll tend to use, but react-native-database just replicates the API of realm, so see [their documentation](http://realm.io/docs/react-native/latest/) for more details
+Realm is a bit different to other databases, but I think it's easier than most once you've learnt it. Below are the functions you'll tend to use, but react-native-database just replicates the API of realm, so see [their documentation](https://realm.io/docs/javascript/latest/) for more details
 
 For querying
 * database.objects(dataType) - This is the start of a query, returning all data of that type. Don't worry, it returns a ResultSet rather than the raw data, and the ResultSet loads the data lazily as it is required for display or manipulation, so you won't hog all of the device's memory by running this query.
@@ -235,7 +235,7 @@ To subscribe to notifications of changes:
     * extraParams - Any extra parameters that were passed through to the database.create, .update, .save, .delete, or .deleteAll call. In mSupply mobile we use this to record whether the source of the modification was a sync coming in from the server, in which case we won't respond to the change by adding it to the sync queue (don't need to push anything back that the server has just pushed down!)
 * database.removeListener(listenerId) - Be sure to call this when a class instance is destroyed, otherwise the callback will be called but will be unavailable to respond, causing a big old error. The listener id is returned by addListener.
 
-Realm now support fine-grained notifications internally, so at some point we should swap over to using their notification system (see [the docs](https://realm.io/docs/react-native/latest/#notifications)). The main flaw with our home-baked solution is that any changes that are made using the implicit 'assignment within a write' do not call the change listeners. Instead we rely on programmers to call database.save as described above. There is an issue for changing to use realm's solution [here](https://github.com/sussol/mobile/issues/47).
+Realm now support fine-grained notifications internally, so at some point we should swap over to using their notification system (see [the docs](https://realm.io/docs/javascript/latest/#notifications)). The main flaw with our home-baked solution is that any changes that are made using the implicit 'assignment within a write' do not call the change listeners. Instead we rely on programmers to call database.save as described above. There is an issue for changing to use realm's solution [here](https://github.com/sussol/mobile/issues/47).
 
 ## Synchronisation
 

@@ -31,7 +31,7 @@ We to get the tools needed for creating and running a react native project.
     * Copy the file "android-ndk-r10e-darwin-x86_64.zip" that you downloaded from the first step into this folder you created.
     * Double click "android-ndk-r10e-darwin-x86_64.zip" to extract it. There should now be a folder called android-ndk-r10e and we are done setting up the ndk.
 
-9. We need to get the android SDK through Android Studio.
+9.  We need to get the android SDK through Android Studio.
 
     * Open Android Studio. If it wants setup, follow the later part of android 4 that covers that.
     * Click the "Configure" menu down the bottom right, and click "SDK Manager"
@@ -39,7 +39,7 @@ We to get the tools needed for creating and running a react native project.
     * Click Next and accept the liscenses and click next
     * Click Finish when it is done and close Android Studio
 
-10. We need to make sure you have Android SDK Build-tools 23.0.1
+10.  We need to make sure you have Android SDK Build-tools 23.0.1
 
    * Open Terminal and enter `android`. A window called "Android SDK Manager" should be opened.
    * In the "Tools" folder in this window, check the box on the row for "Android Build-tools 23.0.1

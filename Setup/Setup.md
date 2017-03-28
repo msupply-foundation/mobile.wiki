@@ -39,13 +39,6 @@ We to get the tools needed for creating and running a react native project.
     * Click Next and accept the liscenses and click next
     * Click Finish when it is done and close Android Studio
 
-8.  We need to make sure you have Android SDK Build-tools 23.0.1
-
-   * Open Terminal and enter `android`. A window called "Android SDK Manager" should be opened.
-   * In the "Tools" folder in this window, check the box on the row for "Android Build-tools 23.0.1
-   * Click "Install [number] Packages", select each liscense and check "Accept License" on the right of the window.
-   * Click "Install". Likely several 100MB download. Once this is done, your React Native environment for Android should be good to go.
-
 #### Genymotion
 * You will need a genymotion account to use the software, so make an account on their [website](https://www.genymotion.com/account/create/) if you have not got one. Use a personal email address.
 * Install genymotion using [these instructions](https://docs.genymotion.com/Content/01_Get_Started/Installation.htm). You will need to install virtual box.

@@ -139,7 +139,9 @@ Once all that is done, it'll use the Android Debug Bridge to connect to the Geny
 
 ### Setting up a Tablet for Deployment
 * Turn off auto-complete and auto spacing in tablet keyboard settings. Stops user errors that this causes (i.e. sneaky space in user name)
-* If there is playstore, turn off auto-update when on wifi. This will stop you pulling your hair out when it queues up 30 updates.
+* If there is playstore, turn off auto-update when on wifi. This will stop you pulling your hair out when it queues up 30 updates. (It will need to have an account configured)
+* Install SureLock app on the device. This will make only show mSupply app on the Tablet.
+-> Choose the multiple app option. And disable the little screen that appears.
 * If you have been testing, clear app data from mSupply Mobile
 * Make sure that the correct app version on the tablet. You CAN check this remotely via sureMDM, it will show the version of the app installed under "Apps" on the right for any selected tablet
 * Make sure SureLock is active when ever not using the tablet

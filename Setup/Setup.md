@@ -30,6 +30,7 @@ We to get the tools needed for creating and running a react native project.
     * Open "Library", open the folder "Android", and make a new folder here called "ndk".
     * Copy the file "android-ndk-r10e-darwin-x86_64.zip" that you downloaded from the first step into this folder you created.
     * Double click "android-ndk-r10e-darwin-x86_64.zip" to extract it. There should now be a folder called android-ndk-r10e and we are done setting up the ndk.
+    * You can save-a-Gig by deleting android-ndk-r10e-darwin-x86_64.zip now it's extracted...
 
 7.  We need to get the android SDK through Android Studio.
 

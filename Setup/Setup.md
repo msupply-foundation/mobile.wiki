@@ -24,7 +24,7 @@ We to get the tools needed for creating and running a react native project.
     ```
     Now every time Terminal is opened, these directories will be added to the PATH variable. Close and reopen the Terminal so that it has the updated PATH.
 ---
-*This Step isn't needed from July 26th builds onwards- Go to step 7 ;-)*
+*This Step isn't needed from July 26th 2017 builds onwards- Go to step 7 ;-)*
 
 6. Next we have to set up the Android NDK. You may have noticed we added to PATH the directory where we will be putting it in the previous step.
     * First download the NDK here: [android-ndk-r10e-darwin-x86_64.zip](http://dl.google.com/android/repository/android-ndk-r10e-darwin-x86_64.zip). It is important that the version is r10e, newer versions will break the compiling process later.

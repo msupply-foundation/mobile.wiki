@@ -24,7 +24,8 @@ We to get the tools needed for creating and running a react native project.
     ```
     Now every time Terminal is opened, these directories will be added to the PATH variable. Close and reopen the Terminal so that it has the updated PATH.
 
-6. Next we have to set up the Android NDK. You may have noticed we added to PATH the directory where we will be putting it in the previous step.
+6. **This Step isn't needed from July 26th builds onwards- Go to step 7 ;-)  **
+    * Next we have to set up the Android NDK. You may have noticed we added to PATH the directory where we will be putting it in the previous step.
     * First download the NDK here: [android-ndk-r10e-darwin-x86_64.zip](http://dl.google.com/android/repository/android-ndk-r10e-darwin-x86_64.zip). It is important that the version is r10e, newer versions will break the compiling process later.
     * Open Finder and Navigate to your home directory `/user/[your user name]/`. Open the folder "Library". If you cannot see it, you need to run in Terminal `defaults write com.apple.Finder AppleShowAllFiles TRUE` then `option + right-click` Finder in the dock at the bottom of the screen and click "Relaunch". Get back to the home directory an find the folder "Library"
     * Open "Library", open the folder "Android", and make a new folder here called "ndk".

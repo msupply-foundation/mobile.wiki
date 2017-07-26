@@ -39,7 +39,7 @@ We to get the tools needed for creating and running a react native project.
 
     * Open Android Studio. If it wants setup, follow the later part of android 4 that covers that.
     * Click the "Configure" menu down the bottom right, and click "SDK Manager"
-    * Check the box for "Android 6.0 (Marshmallow)". If you like, deselect the other options (7.1.1 likely checked by default)
+    * Check the box for "Android 6.0 (Marshmallow)" and Android 4.4"Kitkat". If you like, deselect the other options (7.1.1 likely checked by default)
     * Click Next and accept the liscenses and click next
     * Click Finish when it is done and close Android Studio
 

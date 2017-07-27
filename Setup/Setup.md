@@ -40,7 +40,8 @@ We to get the tools needed for creating and running a react native project.
     * Open Android Studio. If it wants setup, follow the later part of android 4 that covers that.
     * Click the "Configure" menu down the bottom right, and click "SDK Manager"
     * Check the box for "Android 6.0 (Marshmallow)" and Android 4.4"Kitkat". If you like, deselect the other options (7.1.1 likely checked by default)
-    * Click Next and accept the liscenses and click next
+    * Go to the "SDK Tools" Tab and check the box to "Show Package Details". Select "Android SDK Build Tools" > 25.0.0
+    * Click Next and accept the licenses and click next
     * Click Finish when it is done and close Android Studio
 
 #### Genymotion
@@ -50,7 +51,7 @@ We to get the tools needed for creating and running a react native project.
 * Click Settings and go to the ADB tab. Check the button for "Use custom Android SDK tools" and add the path to your SDK tools.
 
 #### Git
-* Install GitHub Desktop and signin with your GitHub account.
+* Install GitHub Desktop and sign in with your GitHub account.
 * Clone the mobile repository by clicking the plus icon at the top left and selecting clone. This should show a list of all repositories you can see on GitHub. Find "sussol/mobile" and click the "Clone Repository" button. If you cannot see it, make sure you have been added as developer in the sussol repository on GitHub.
 * At this stage, you can right click on the repository in GitHub desktop and click "Open in Terminal". Run the command `npm install`. This will install all the packages defined in the `packages.json` file in the mobile project. Packages include open source components such as react and react-native as well as development packages, such as linter rules (which helps enforce all of us developers have consistent style rules when using Atom/Nuclide, which we'll have in the next step of setup!).
 * In your local clone of the repository, create a new file in the "Android" folder called "local.properties". Open it with a text editor and add the lines (use your user name):

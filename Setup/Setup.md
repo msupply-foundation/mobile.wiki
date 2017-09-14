@@ -152,3 +152,10 @@ Once all that is done, it'll use the Android Debug Bridge to connect to the Geny
 * Make sure SureLock is active when ever not using the tablet
 * If using a sim card for data, set up an APN appropriately for the mobile service
 * If upgrading an old site from the old mobile app, make sure that all invoices (customer and supplier) that not finalised ARE finalised. In new mobile "In Progress" customer invoices automatically adjust stock, so if they were to be deleted it would add stock. Supplier invoices would add stock if someone using the app finalised them. Allowing this possibility just opens doors for stock count inaccuracies
+
+### Using Realm Browser
+With Realm Browser we can see the snapshot of Realm objects (only available for apps running on emulator or rooted Android device)
+* Download Realm browser : https://itunes.apple.com/nz/app/realm-browser/id1007457278?mt=12
+* In terminal find the app package `adb shell pm list packages` i.e. `adb pm list packages | grep "supply"`
+* In terminal pull data files from device to local storage: `adb pull /data/data/{package}/files/ destination` i.e. `adb pull /data/data/com.msupplynobile/files/ ~/Documents/mSupplyMobileData/.`
+* Can now open default.realm in Realm Browser and explore. 

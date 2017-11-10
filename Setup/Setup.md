@@ -54,11 +54,6 @@ We to get the tools needed for creating and running a react native project.
 * Install GitHub Desktop and sign in with your GitHub account.
 * Clone the mobile repository by clicking the plus icon at the top left and selecting clone. This should show a list of all repositories you can see on GitHub. Find "sussol/mobile" and click the "Clone Repository" button. If you cannot see it, make sure you have been added as developer in the sussol repository on GitHub.
 * At this stage, you can right click on the repository in GitHub desktop and click "Open in Terminal". Run the command `npm install`. This will install all the packages defined in the `packages.json` file in the mobile project. Packages include open source components such as react and react-native as well as development packages, such as linter rules (which helps enforce all of us developers have consistent style rules when using Atom/Nuclide, which we'll have in the next step of setup!).
-* In your local clone of the repository, create a new file in the "Android" folder called "local.properties". Open it with a text editor and add the lines (use your user name):
-```
-ndk.dir=/Users/**your user name**/Library/Android/ndk/android-ndk-r10e
-sdk.dir=/Users/**your user name**/Library/Android/sdk
-```
 
 #### Atom + Nuclide
 To use Nuclide, you will have to be on a Mac or Linux system. Unfortunately not currently supported on Windows.

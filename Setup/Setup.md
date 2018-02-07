@@ -151,6 +151,6 @@ Once all that is done, it'll use the Android Debug Bridge to connect to the Geny
 ### Using Realm Browser
 With Realm Browser we can see the snapshot of Realm objects (only available for apps running on emulator or rooted Android device)
 * Download Realm browser : https://itunes.apple.com/nz/app/realm-browser/id1007457278?mt=12
-* In terminal find the app package `adb shell pm list packages` i.e. `adb pm list packages | grep "supply"`
+* In terminal find the app package `adb shell pm list packages` i.e. `adb shell pm list packages | grep "supply"`
 * In terminal pull data files from device to local storage: `adb pull /data/data/{package}/files/ destination` i.e. `adb pull /data/data/com.msupplymobile/files/ ~/Documents/mSupplyMobileData/.`
 * Can now open default.realm in Realm Browser and explore. 

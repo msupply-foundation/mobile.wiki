@@ -4,19 +4,21 @@ This document describe how to set up your environment to build and make changes 
 
 ### Setting up the environment
 
-Note: the following instructions are written for Mac OS X. Instructions for Windows and Linux are planned for the near future.
+Note: the following instructions are written for OS X. Instructions for Windows and Linux are planned for the near future.
 
 ##### Homebrew
-* Install [homebrew](https://brew.sh/) by copying and pasting the following into Terminal: ```/usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"```.
+* [Homebrew](https://brew.sh/) is an open-source package management system for OS X that simplifies the instruction of many dependencies used by mSupply Mobile.
+* Install homebrew by copying and pasting the following into Terminal: ```/usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"```.
 
 ##### React Native
-* Install React Native by following the instructions listed [here](https://facebook.github.io/react-native/docs/getting-started.html) (follow the instructions for macOS and Android).
+* mSupply Mobile is written in JavaScript and React using the React Native framework. For more information on React Native, see the [official website](https://facebook.github.io/react-native/).
+* Install React Native using the instructions listed [here](https://facebook.github.io/react-native/docs/getting-started.html).
+* Follow the steps listed under "Building Projects with Native Code" and set Target OS as "Android".
 
 ##### Github Desktop
-* mSupply is hosted at [GitHub](https://github.com/). To clone and make pull requests to the repository, we recommended using a git GUI client such as [GitHub Desktop](https://desktop.github.com/).
+* mSupply is hosted at [GitHub](https://github.com/). We recommended using (GitHub Desktop)(https://desktop.github.com/) to clone and make pull requests to the repository.
 * Install GitHub Desktop and sign in with your GitHub account (if you don't already have an account, you can create one [here](https://github.com/join))
-* Clone the mobile repository by clicking the "Clone a Repository" button on the right-most side of the window. This should show a list of all repositories you can see on GitHub. Find "sussol/mobile" and click the "Clone Repository" button (if the repository is not visible, ensure you have been added as developer in the sussol repository on GitHub).
-* Click "Repository->Open in Terminal" (or `` ^` ``). Run the command `npm install`. This will install packages required to develop and build mSupply Mobile.
+* Browse to the [mSupply Mobile repository](https://github.com/sussol/mobile) and click "Clone or Download->Open in Desktop".
 
 ##### Genymotion (optional)
 * [Genymotion](https://genymotion.com) is popular software package for cross-platform emulation and development of Android applications. We recommend Genymotion as a preferred alternative to the default Android Studio emulator.
@@ -26,6 +28,11 @@ Note: the following instructions are written for Mac OS X. Instructions for Wind
 * After the device has been retrieved and deployed, click "Settings->ADB". Check the button for "Use custom Android SDK tools" and browse to the current location of your Android SDK tools (e.g. `/Users/{username}/Library/Android/sdk`)
 
 ### Building and debugging
+
+##### Installing dependencies
+* mSupply uses [Yarn](https://yarnpkg.com/en/) for managing project dependencies.
+* Run `npm install -g yarn` to install Yarn.
+* To install project dependencies, run `yarn install`.
 
 ##### Running mSupply Mobile
 * To mSupply Mobile, start the device added earlier and open the Terminal.

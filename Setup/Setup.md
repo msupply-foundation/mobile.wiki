@@ -17,7 +17,7 @@ Note: the following instructions are written for OS X. Instructions for Windows 
 
 ##### Github Desktop
 * mSupply is hosted at [GitHub](https://github.com/). We recommended using [GitHub Desktop](https://desktop.github.com/) to clone and make pull requests to the repository.
-* Install GitHub Desktop and sign in with your GitHub account (if you don't already have an account, you can create one [here](https://github.com/join))
+* Install GitHub Desktop and sign in with your GitHub account (if you don't already have an account, you can create one [here](https://github.com/join)).
 * Browse to the [mSupply Mobile repository](https://github.com/sussol/mobile) and click "Clone or Download->Open in Desktop".
 
 ##### Genymotion (optional)

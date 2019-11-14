@@ -42,7 +42,9 @@ The offical docs are a good source of truth:
 
 ## Redux
 
-WIP
+[Redux](https://redux.js.org/) is a state management tool which helps implement the [flux](http://facebook.github.io/flux/) architectural pattern. It was designed by facebook for react, but is not strictly a react only tool.
+
+It is a more advanced topic that has a bit of a learning curve, but once understood it makes the state of an application and the manipulation of that state far simpler and consistent. The [redux docs](https://redux.js.org/introduction/getting-started) are a great place to start, once you are more familiar with JS, react & react-native.
 
 ## Finding Components and tools
 

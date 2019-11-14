@@ -1,5 +1,3 @@
-# Learning Resources
-
 This is intended to be consumed from top to bottom, starting with JavaScript (often abbreviated to just 'JS') and followed up with ReactJS, React Native and architectural packages.
 
 Assumed knowledge: That you have experience programming and have core principles fairly ingrained.

@@ -1,8 +1,0 @@
-  - [JavaScript](#javascript)
-  - [ReactJS](#reactjs)
-  - [React Native](#react-native)
-  - [Android Emulation](#android-emulation)
-  - [FlexBox](#flexbox)
-  - [Redux](#redux)
-  - [Finding Components and tools](#finding-components-and-tools)
-  - [Coding Style](#coding-style)

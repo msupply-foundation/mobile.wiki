@@ -2,6 +2,14 @@
 
 This document describe how to set up your environment to build and make changes to the mSupply Mobile source code.
 
+TL;DR: 
+
+1. [React-native getting started](https://facebook.github.io/react-native/docs/getting-started) - follow instructions for "React Native CLI Quickstart" and your computer's OS and android device OS
+2. [Android emulator](https://developer.android.com/studio/run/emulator) - In step one you should have installed Android Studio. Follow these instruction to get an emulator up and running.
+3. Clone repo
+4. Open repo directory in command line
+5. `yarn && yarn start`
+
 ### Setting up the environment
 
 Note: the following instructions are written for OS X. Instructions for Windows and Linux are planned for the near future.
@@ -19,13 +27,6 @@ Note: the following instructions are written for OS X. Instructions for Windows 
 * mSupply is hosted at [GitHub](https://github.com/). We recommended using [GitHub Desktop](https://desktop.github.com/) to clone and make pull requests to the repository.
 * Install GitHub Desktop and sign in with your GitHub account (if you don't already have an account, you can create one [here](https://github.com/join)).
 * Browse to the [mSupply Mobile repository](https://github.com/sussol/mobile) and click "Clone or Download->Open in Desktop".
-
-##### Genymotion (optional)
-* [Genymotion](https://genymotion.com) is popular software package for cross-platform emulation and development of Android applications. We recommend Genymotion as a preferred alternative to the default Android Studio emulator.
-* Use of the Genymotion software requires an account. If you do not have an account, you can create one [here](https://www.genymotion.com/account/create/).
-* Install Genymotion using [these instructions](https://docs.genymotion.com/Content/01_Get_Started/Installation.html). You will need to install [virtualBox](https://www.virtualbox.org), which can be downloaded [here](https://www.virtualbox.org/wiki/Downloads).
-* mSupply Mobile currently only supports tablets. To emulate a new tablet, click "Add" from the Genymotion taskbar. Select a "Custom Tablet" with a minimum API 26.
-* After the device has been retrieved and deployed, click "Settings->ADB". Check the button for "Use custom Android SDK tools" and browse to the current location of your Android SDK tools (e.g. `/Users/{username}/Library/Android/sdk`)
 
 ### Building and debugging
 

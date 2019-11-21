@@ -6,8 +6,8 @@
   * [[Running|running]]
 
 ## Advanced topics
-  * [[Android emulation|emulation]]
-  * [[Building APKs|building]]
+  * [[Android emulation|android]]
+  * [[Building an APK|building]]
 
 ## Development guide
   * [[Design spec|design]]

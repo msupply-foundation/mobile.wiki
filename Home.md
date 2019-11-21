@@ -12,6 +12,7 @@
 ## Development guide
   * [[Design spec|design]]
   * [[Git workflow|git-workflow]]
+  * [[Code conventions|code-conventions]]
 
 ## Learning resources
   * [[Javascript|javascript]]

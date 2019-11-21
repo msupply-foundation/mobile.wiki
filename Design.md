@@ -2,9 +2,6 @@ Note: much of the information on this page is out of date and needs updating.
 
 ## Global Code Design Choices
 
-### Coding Conventions
-We follow the airbnb javascript and react style guides: https://github.com/airbnb/javascript
-
 ### UI/Logic Split
 We use react native for all of our UI, following the patterns they prescribe in terms of object composition leading to a hierarchy (or dom) of components rendered on screen.  
 

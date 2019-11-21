@@ -5,5 +5,5 @@
 
 ## Reference
 
-- [API reference](https://facebook.github.io/react-native/docs/view).
+* [API reference](https://facebook.github.io/react-native/docs/view). The official RN API reference.
 

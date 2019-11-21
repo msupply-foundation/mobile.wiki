@@ -3,7 +3,11 @@
 ## Getting started
   * [[Prerequisites|prerequisites]]
   * [[Installation|installation]]
+  * [[Running|running]]
+
+## Advanced topics
+  * [[Building from source|building]]
 
 ## Development guide
-  * [[Design|design]]
+  * [[Design spec|design]]
   * [[Git workflow|git-workflow]]

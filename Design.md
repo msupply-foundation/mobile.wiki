@@ -1,3 +1,5 @@
+Note: much of the information on this page is out of date and needs updating.
+
 ## Global Code Design Choices
 
 ### Coding Conventions

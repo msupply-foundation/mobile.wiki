@@ -14,7 +14,7 @@
   * [[Git workflow|git-workflow]]
 
 ## Learning resources
-  * [[Javascript|js]]
+  * [[Javascript|javascript]]
   * [[React|react]]
   * [[React Native|react-native]]
   * [[Android|android]]

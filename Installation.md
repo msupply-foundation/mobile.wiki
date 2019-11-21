@@ -1,57 +1,28 @@
-# Development setup
+# Installation guide
 
-This document describe how to set up your environment to build and make changes to the mSupply Mobile source code.
+## Installing
 
-TL;DR: 
+* Clone the repo: `git clone https://github.com/openmsupply/mobile.git`.
+* Setup local node environment as specified in `.nvmrc`: `nvm install && nvm use`.
+* Install/update app dependencies: `yarn install`. Note: this process can take some time, be patient!
 
-1. [React-native getting started](https://facebook.github.io/react-native/docs/getting-started) - follow instructions for "React Native CLI Quickstart" and your computer's OS and android device OS
-2. [Android emulator](https://developer.android.com/studio/run/emulator) - In step one you should have installed Android Studio. Follow these instruction to get an emulator up and running.
-3. Clone repo
-4. Open repo directory in command line
-5. `yarn && yarn start`
+## Running mSupply mobile
 
-### Setting up the environment
+* Connect a physical device or start an Android emulator. Check the device is running with `adb devices` (if the adb daemon is not running, start it with `adb start-server`).
+* Run `react-native run-android` (`react-native run-android && react-native log-android` for logging)
+* See below for instructions on connecting to an mSupply server.
 
-Note: the following instructions are written for OS X. Instructions for Windows and Linux are planned for the near future.
+## Building from source
 
-##### Homebrew
-* [Homebrew](https://brew.sh/) is an open-source package management system for OS X that simplifies the instruction of many dependencies used by mSupply Mobile.
-* Install homebrew by copying and pasting the following into Terminal: ```/usr/bin/ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"```.
-
-##### React Native
-* mSupply Mobile is written in JavaScript and React using the React Native framework. For more information on React Native, see the [official website](https://facebook.github.io/react-native/).
-* Install React Native using the instructions listed [here](https://facebook.github.io/react-native/docs/getting-started.html).
-* Follow the steps listed under "Building Projects with Native Code" and set Target OS as "Android".
-
-##### Github Desktop
-* mSupply is hosted at [GitHub](https://github.com/). We recommended using [GitHub Desktop](https://desktop.github.com/) to clone and make pull requests to the repository.
-* Install GitHub Desktop and sign in with your GitHub account (if you don't already have an account, you can create one [here](https://github.com/join)).
-* Browse to the [mSupply Mobile repository](https://github.com/sussol/mobile) and click "Clone or Download->Open in Desktop".
-
-### Building and debugging
-
-##### Installing dependencies
-* mSupply uses [Yarn](https://yarnpkg.com/en/) for managing project dependencies.
-* Run `npm install -g yarn` to install Yarn.
-* To install project dependencies, run `yarn install`.
-
-##### Running mSupply Mobile
-* To mSupply Mobile, start the device added earlier and open the Terminal.
-* With Terminal open in the project root folder, run `react-native run-android` (or `react-native run-android && react-native log-android` for debugging)
-* When running on a fresh copy of the repository (such as when setting up for the first time), this process can involve downloading and compiling a large number of files. Be patient!
-* If using a physical device, ensure the device is connected and developer settings are configured to allow for remote debugging.
-* Both physical and Genymotion devices uses the Android Debug Bridge (ADB) to connect to the development machine. You can check what devices are connected at any time using the command `adb devices` in the terminal.
-* For more information, see the official React Native documentation for [debugging](https://facebook.github.io/react-native/docs/debugging.html).
-
-##### Building mSupply Mobile from Source
 * To build mSupply Mobile from source, you will need a signing key from a Sussol insider.
-*  Place the `my-release-key.keystore` file under the `android/app` directory.
-*  Run `$ npm install && ./android/gradlew assembleRelease`.
+* Copy or move the release key to the `./android/app` directory, e.g. `mv my-release-key.keystore ./android/app`.
+* Build the mSupply Mobile APK: `yarn install && ./android/gradlew assembleRelease`.
 * The mSupply Mobile APK file can be found at `android/app/build/outputs/apk/app-release.apk`.
 * For more information, see the official React Native documentation for [generating signed APKs](https://facebook.github.io/react-native/docs/signed-apk-android.html).
 
-##### Setting up the mSupply Server
-* Ensure you are running mSupply version 3.6 or higher
+## Setting up the mSupply Server
+
+* Ensure you are running mSupply version 3.6 or higher.
 * An example data file is hosted on the official mSupply Jottacloud account. Sync site name, sync site password, mobile store user's name, and mobile store user's password are all "Mobile".
 * A custom data file can be configured like so:
   * Each mobile store must be provided with own sync site.

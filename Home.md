@@ -6,4 +6,4 @@
 
 ## Development guide
   * [[Design|design]]
-  * [[Development|workflow]]
+  * [[Git workflow|git-workflow]]

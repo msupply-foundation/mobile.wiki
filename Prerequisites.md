@@ -1,11 +1,9 @@
-# Prerequisites
-
-## Android SDK
+# Android SDK
 
 * Install Android Studio and SDK tools: https://developer.android.com/studio.
 * Install SDKMAN for managing Java versions: https://sdkman.io/.
 
-## React Native
+# React Native
 
 * Install nvm for managing Node versions: https://github.com/nvm-sh/nvm.
 * Install yarn for managing Node packages: https://yarnpkg.com/lang/en/.

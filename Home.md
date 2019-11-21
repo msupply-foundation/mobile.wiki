@@ -6,8 +6,15 @@
   * [[Running|running]]
 
 ## Advanced topics
-  * [[Building from source|building]]
+  * [[Android emulation|emulation]]
+  * [[Building APKs|building]]
 
 ## Development guide
   * [[Design spec|design]]
   * [[Git workflow|git-workflow]]
+
+## Learning resources
+  * [[Javascript|js]]
+  * [[React|react]]
+  * [[React Native|react-native]]
+  * [[Android|android]]

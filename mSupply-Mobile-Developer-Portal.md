@@ -1,13 +1,11 @@
-# mSupply Mobile Developer Portal
-
-## Getting started
+# Getting started
   * [[Prerequisites|prerequisites]]
   * [[Installation|installation]]
   * [[Running|running]]
 
-## Advanced topics
+# Advanced topics
   * [[Building from source|building]]
 
-## Development guide
+# Development guide
   * [[Design spec|design]]
   * [[Git workflow|git-workflow]]

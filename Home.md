@@ -11,7 +11,7 @@
 
 ## Development guide
   * [[Design spec|design]]
-  * [[Database design|database-schema]]
+  * [[Database design|database-design]]
   * [[Git workflow|git-workflow]]
   * [[Code conventions|code-conventions]]
 

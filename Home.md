@@ -6,6 +6,7 @@
   * [[Running|running]]
 
 ## Advanced topics
+  * [[Server configuration|server]]
   * [[Android emulation|android]]
 
 ## Development guide

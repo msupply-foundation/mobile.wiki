@@ -24,20 +24,32 @@
 The following describes the algorithm for pushing local records to the central server:
 
 ```
-Order sync_queue by most recent
-While sync_queue is not empty
-  For each record in next 20 records in sync_queue
-    Generate record JSON, i.e. sync_record_ID, change_type, record_ID, record_state
-    Post record JSON to the /sync/v2/queued_records endpoint
-    When acknowledgment record received from the server
-      Delete record from sync_queue
+While the sync queue is not empty
+  Get the 20 most recent records in the sync queue
+  For each record in the current batch
+    Convert the record to JSON
+    POST the JSON to /sync/v2/queued_records
+    Await an acknowledgment record from the server
+      Delete the record from the sync queue
 ```
 
 ### "Pull"
 
 The following describes the algorithm for pulling local records from the central server:
 
-TODO.
+```
+Send a GET request to /sync/v2/queued_records/count
+While there are queued records
+  Send a GET request to /sync/v2/queued_records for 20 records
+  For each record in the current batch
+    If the record is valid
+      If an existing placeholder record exists in the local database
+        Overwrite the placeholder record
+      Else
+        Add the record to the local database
+      Add or update any related records or placeholders in the local database
+  POST the batch record IDs to /sync/v2/acknowledged_records
+```
 
 ## Initial sync
 

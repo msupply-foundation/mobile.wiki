@@ -9,8 +9,10 @@
 
 ## Design guide
 
-  * [[Design spec|design]]
-  * [[Database design|database-design]]
+  * [[Design|design]]
+  * [[Authentication|authentication-design]]
+  * [[Synchronisation|synchronisation-design]]
+  * [[Database|database-design]]
 
 ## Development guide
 

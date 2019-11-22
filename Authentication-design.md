@@ -42,16 +42,16 @@
 
 ### Authentication
 
-* User authentication is required for each login, or if reauthenticatication fails.
+* User authentication is required for each login, or if re-authentication fails.
 * If a user has logged in before, the username field will be prefilled with the last successfully logged in user, the password will always be blank (for security reasons, there is no 'remember me').
 
-#### Remote authentication
+#### Remote
 
 * If the device can connect to the server, authentication is performed remotely. If authentication is successful, the local database will be updated with the validated credentials.
 * In case of a connection error during authentication, the entered user crendentials will be deleted from local storage. This is required for security reasons and to prevent caching of incorrect credentials.
 * The server is polled every 10 minutes to reauthenticate user credentials (this is required in order to remotely disable users). 
 
-#### Local authentication 
+#### Local 
 
 * If the device cannot connect to the server (for example, if no internet access is available), a user can be authenticated locally (this requires credentials to have been previously validated by the server). 
 * Local authentication requires the user password to match the most recently validated credentials. 

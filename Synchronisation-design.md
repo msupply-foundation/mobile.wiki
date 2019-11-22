@@ -74,10 +74,14 @@ While there are queued records
   * The sync queue is enabled.
   * The database listener is enabled for changes to local data. 
 
-## Automatic Sync
+## Automatic sync
 
-* mSupply Mobile will automatically attempt to sychronise with the server every 10 minutes.
+* mSupply Mobile will automatically attempt to synchronise with the server every 10 minutes.
 * If any error occurs during the sync process, the process will terminate and be resumed at the next time interval. 
+
+## Manual sync
+
+* Synchronisation can be manually triggered using the sync icon in the upper-right of interface.
 
 ## Sync "Gotchas"
 

@@ -29,10 +29,7 @@
 * If any local changes have been heard since the last sync, these will be pushed from local storage to the server database.
 * If any remote changes have been made since the last sync, these will be pulled down from the server database and into local storage.
 * By pushing before pulling, responsibility for handling inconsistencies or conflicts is handed off to the sync server. If a conflict occurs between local and remote data, the server is responsible for detecting this and appropriately reconciling the data sets.
-
-### "Push"
-
-The following describes the algorithm for pushing local records to the central server:
+* The following describes the algorithm for pushing local records to the central server:
 
 ```
 While the sync queue is not empty
@@ -44,9 +41,7 @@ While the sync queue is not empty
       Delete the record from the sync queue
 ```
 
-### "Pull"
-
-The following describes the algorithm for pulling local records from the central server:
+* The following describes the algorithm for pulling local records from the central server:
 
 ```
 Send a GET request to /sync/v2/queued_records/count
@@ -62,7 +57,9 @@ While there are queued records
   POST the batch record IDs to /sync/v2/acknowledged_records
 ```
 
-## Initial sync
+## Sync events
+
+### Initial sync
 
 * Initial sync is performed during initial setup, immediately after the sync site is authenticated. See [authentication](https://github.com/openmsupply/mobile/wiki/Authentication-design) for more details on the authentication process. 
 * The initial sync process consists of the following steps:
@@ -74,16 +71,16 @@ While there are queued records
   * The sync queue is enabled.
   * The database listener is enabled for changes to local data. 
 
-## Automatic sync
+### Automatic sync
 
 * mSupply Mobile will automatically attempt to synchronise with the server every 10 minutes.
 * If any error occurs during the sync process, the process will terminate and be resumed at the next time interval. 
 
-## Manual sync
+### Manual sync
 
 * Synchronisation can be manually triggered using the sync icon in the upper-right of interface.
 
-## Sync "Gotchas"
+## Sync "gotchas"
 
 * mSupply synchronisation is complex. Any changes to sync logic should be done carefully and thoroughly reviewed!
 * A few points to be aware of:

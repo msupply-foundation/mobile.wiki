@@ -86,4 +86,4 @@ While there are queued records
 * A few points to be aware of:
   * Sanity checking may not detect all malformed records (currently there is no type checking of field values).
   * mSupply mobile currently only supports record statuses: 'nw, 'sg', 'cn', 'fn', 'wp', and 'wf'. Any additional statuses may cause unexpected behaviour.
-  * Centrally created stocktakes may not correctly sync. See [issue 371](https://github.com/sussol/mobile.
+  * Centrally created stocktakes may not correctly sync. See [issue #371](https://github.com/sussol/mobile).

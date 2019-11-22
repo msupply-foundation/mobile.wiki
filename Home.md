@@ -7,7 +7,6 @@
 
 ## Advanced topics
   * [[Android emulation|android]]
-  * [[Building an APK|building]]
 
 ## Development guide
   * [[Design spec|design]]

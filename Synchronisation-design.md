@@ -78,3 +78,11 @@ While there are queued records
 
 * mSupply Mobile will automatically attempt to sychronise with the server every 10 minutes.
 * If any error occurs during the sync process, the process will terminate and be resumed at the next time interval. 
+
+## Sync "Gotchas"
+
+* mSupply synchronisation is complex. Any changes to sync logic should be done carefully and thoroughly reviewed!
+* A few points to be aware of:
+  * Sanity checking may not detect all malformed records (currently there is no type checking of field values).
+  * mSupply mobile currently only supports record statuses: 'nw, 'sg', 'cn', 'fn', 'wp', and 'wf'. Any additional statuses may cause unexpected behaviour.
+  * Centrally created stocktakes may not correctly sync. See [issue 371](https://github.com/sussol/mobile.

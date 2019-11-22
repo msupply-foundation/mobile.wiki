@@ -3,6 +3,17 @@
 * In order to maintain up-to-date data, mSupply Mobile regularly syncs with an mSupply server whenever there is internet available.
 * Mobile synchronisation uses a similar mechanism to that used by satellite sync sites in a desktop/server  setup. For more information on mSupply synchronisation, see the mSupply user manual.
 
+## Tracking record updates
+
+* Record tracking is done using a queue data structure, referred to as the sync queue.
+* When a local record is modified, a sync record is enqueued, including:
+  * The type of change (create, update, delete).
+  * The type of the updated database object.
+  * The ID of the object that was changed.
+  * The time of the change.
+* If the change is a delete, any previous sync records for the object are removed from the sync queue.
+* If a duplicate sync record exists the queue, the new record is not enqueued.
+
 ## Sync protocol
 
 ### "Safe" sync

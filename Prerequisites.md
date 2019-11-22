@@ -1,3 +1,11 @@
+# OS X
+
+* Install the Homebrew package manager: https://brew.sh/.
+
+# Windows
+
+* Install the Windows Subsystem for Linux (WSL). https://docs.microsoft.com/en-us/windows/wsl/about.
+
 # Android SDK
 
 * Install Android Studio and SDK tools: https://developer.android.com/studio.

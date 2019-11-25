@@ -16,6 +16,7 @@
 
 ## Development guide
 
+  * [[Development tools|development-tools]]
   * [[Git workflow|git-workflow]]
   * [[Code conventions|code-conventions]]
 

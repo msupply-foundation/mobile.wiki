@@ -35,3 +35,9 @@
   - VS Code has built-in support for Git, including merge functionality.
 - [P4Merge](https://www.perforce.com/downloads/visual-merge-tool)
   - A three-way merging and side-by-side file comparison tool. 
+
+## Other tools
+
+- [Realm Studio](https://realm.io/products/realm-studio/)
+  - Inspect and edit RealmDB files.
+  - Note: use in combination with `./dev_scripts/get_db.sh` to export the `default.realm` mSupply Mobile database.

@@ -36,6 +36,16 @@
 - [P4Merge](https://www.perforce.com/downloads/visual-merge-tool)
   - A three-way merging and side-by-side file comparison tool. 
 
+## Android emulation
+
+- [Android SDK](https://developer.android.com/studio/run/emulator).
+  - The official Android emulator.
+  - Installed with [Android Studio](https://developer.android.com/studio).
+- [Genymotion Desktop](https://www.genymotion.com/).
+  - A popular alternative to the Android SDK emulator.
+  - Fast and supports all Android devices.
+  - Not free, yearly pricing plans. 
+
 ## Other tools
 
 - [Realm Studio](https://realm.io/products/realm-studio/)

@@ -1,6 +1,6 @@
 This section intends to explain all scripts in the folder `/dev_scripts`
 
-### translation
+### Translation
 
 The main intention of this script is to simplify the way that strings in localization files are manipulated by either translators or developers. 
 

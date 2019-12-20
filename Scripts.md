@@ -81,21 +81,21 @@ After that, all localization files will be updated based on the changes that hav
 - Type: `yarn translation export fr` in the command line. A file named fr.csv should be generated in `src/localization/translations`
 - Open the generated CSV file in [Google sheets](https://www.google.com/sheets/about/)
 - Columns from left to right should show the corresponding files name, keys in English, values in English and values in selectedLanguage (in french for this example).
-- [ ] Add a translation for a string that it doesn't has a value in French. Like in this example, add `THIS IS AN EXAMPLE` as a value for `repeat_password` in french.
+- Add a translation for a string that it doesn't has a value in French. Like in this example, add `THIS IS AN EXAMPLE` as a value for `repeat_password` in french.
 
 <img width="535" alt="Screen Shot 2019-12-17 at 12 38 43 PM" src="https://user-images.githubusercontent.com/32987464/70952106-2eddec80-20ca-11ea-8026-d938dced3a54.png">
 
-- Download the file as `tsv` (tab separated values) and rename it as `fr.tsv` (that new file should be in your default `Downloads` folder)
-- Place `fr.tsv` in `src/localization/translations` (Don't forget to rename it)
+- Download the file as `tsv` (tab separated values). That new file should be in your default `Downloads` folder, and rename it as `fr.tsv` (That's really important, otherwise it won't work)
+- Place `fr.tsv` in `src/localization/translations`
 - Check that the file looks like a TSV file:
 
 Example:
 
 ![Screen Shot 2019-12-20 at 10 20 31 AM](https://user-images.githubusercontent.com/32987464/71210754-7951aa00-2312-11ea-9650-51548b4a1713.png)
 
-- Type: `yarn translation import fr` in the command line.
-- Check successful message in the console
-- In `src/localization/authStrings.json` check that the added value must exist and it should be the same as the one added.
+- Then run: `yarn translation import fr` in the command line.
+- Find the successful message in the console.
+- In `src/localization/authStrings.json` check that the added value must exist and it should be the same as the one previously created.
 
 Example:
 

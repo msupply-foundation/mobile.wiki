@@ -51,7 +51,7 @@ Available languages to translate from English (at the moment), are:
 - Lao (la)
 
 ## Usage
-### Exporting strings
+### Exporting strings for existing languages
 ``` 
 yarn translation export [selectedLanguage]
 
@@ -75,6 +75,18 @@ yarn translation import [selectedLanguage]
 # It should match with the language of the CSV file to be imported
 ```
 After that, all localization files will be updated based on the changes that have been made in the CSV file.
+
+### Process for new languages _(Work in progress to add this feature)_
+
+In case a new language is added, the idea is to generate a file with, for example, French strings, and then remove the last column (the one that has the French words). The the process of exporting will be similar as any other existing language. 
+
+For example, for Portuguese the steps would be: 
+1) `yarn translation export fr`
+2) Remove the last column 
+3) Add the Portuguese strings
+4) `yarn translation import pr`
+
+Then the process continues as any other language.
 
 ## Complete example for export and import in French.
 

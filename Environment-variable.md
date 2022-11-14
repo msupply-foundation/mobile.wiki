@@ -10,8 +10,8 @@ We use react-native-dotenv to set up the environment variables since mobile vers
 - For production build
   - Export the environment variables to have them available during the build
   - Run `export REACT_APP_ADMIN_PASSWORD_HASHED=<your hashed password>` before you run `yarn build`
-  - Or you can create a production env file `.env.production`, set the variables there and set the node_env to production before building, like this
-    - `NODE_ENV=production && yarn build`
+  - Or you can create a production env file `.env.production`, set the variables there and set the node_env to production before building, like [this](https://github.com/goatandsheep/react-native-dotenv#multi-env)
+    - `NODE_ENV=production yarn build`
 
 ## Variables used
 

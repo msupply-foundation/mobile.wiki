@@ -18,6 +18,6 @@ Currently, these are the environment variables used:
 
     - This is the master admin password for the admin page. After you have synced into a site, you would get an admin setting button in the user login page. Viewing or editing this page requires this admin password. 
     - Replace the value `mSupply_desktop_admin_password` password with the desired password. 
-    - The password is sha256 encrypted. So if the password was `test` the value you set here would be `9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08`. Please you a strong password.
+    - The password is sha256 encrypted. So if the password was `test` the value you set here would be `9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08`. Please use a strong password.
     - Keep in mind that the admin password set here, cannot be replaced for this apk after the build.
     - Refer Bitwarden for the password to use.

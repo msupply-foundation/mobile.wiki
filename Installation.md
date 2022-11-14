@@ -1,6 +1,7 @@
 ## Prerequisites
 
 * Before continuing, make sure you have installed all the required [prerequisites](https://github.com/openmsupply/mobile/wiki/Prerequisites).
+* You must have an Environment file setup in your system to use the admin setting panel. 
 
 ## Installation
 

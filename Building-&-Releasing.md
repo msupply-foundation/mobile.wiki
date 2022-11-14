@@ -1,5 +1,6 @@
 ## Building from source
 
+* Make sure you the [Environment variables](https://github.com/openmsupply/mobile/wiki/Environment-variable) set correctly.
 * To build mSupply Mobile from source, you will need a signing key from a Sussol insider.
 * Copy or move the release key to the `./android/app` directory, e.g. `mv my-release-key.keystore ./android/app`.
 * Run `yarn clean-mac-cache` before building.

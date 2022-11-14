@@ -1,5 +1,3 @@
-# Environment variable 
-
 We use react-native-dotenv to set up the environment variables since mobile version 8.6.2.
 
 ## How to use

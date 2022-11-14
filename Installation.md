@@ -21,4 +21,4 @@
   - Open a terminal window, navigate to the movie repo directory and set it to the expected version of node with `nvm use`.
   - Run `yarn start`
   - Open another terminal window, navigate to the movie repo directory and set it to the expected version of node with `nvm use`.
-  - Run react-native run-android` or `yarn android`
+  - Run react-native `run-android` or `yarn android`

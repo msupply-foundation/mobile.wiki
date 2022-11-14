@@ -8,6 +8,7 @@ We use react-native-dotenv to set up the environment variables since mobile vers
 - Set variable values
 - For development, this should be all you need to do.
 - For production build
+  - Export the environment variables to have them available during the build
   - Run `export REACT_APP_ADMIN_PASSWORD_HASHED=<your hashed password>` before you run `yarn build`
 
 ## Variables used

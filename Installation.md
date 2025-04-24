@@ -23,3 +23,9 @@
   - Open another terminal window, navigate to the mobile repo directory and set it to the expected version of node with `nvm use`.
   - Run react-native `run-android` or `yarn android`
 * If you have only one version of Node installed, and it is the expected version of this repo. Or if you have the expected version of this repo set as the default version of Node in your system. Run the command to start mSupply on the Android emulator: `react-native run-android` or `yarn android`
+
+## History
+
+V8.7.0
+* Now Node V14.21.3 friendly
+

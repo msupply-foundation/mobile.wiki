@@ -24,6 +24,12 @@
   - Run react-native `run-android` or `yarn android`
 * If you have only one version of Node installed, and it is the expected version of this repo. Or if you have the expected version of this repo set as the default version of Node in your system. Run the command to start mSupply on the Android emulator: `react-native run-android` or `yarn android`
 
+## Trouble Shooting
+* Run `yarn start --reset-cache --host 127.0.0.1` to clear cache and to get the Server listening 
+* Run `yarn android --no-packager`
+* Run `cd android && ./gradlew clean && cd ..` 
+
+
 ## History
 
 V8.7.0

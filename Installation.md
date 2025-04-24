@@ -28,6 +28,7 @@
 * Run `yarn start --reset-cache --host 127.0.0.1` to clear cache and to get the Server listening 
 * Run `yarn android --no-packager`  --> build and launch the Android app on a connected device or emulator, without starting the Metro bundler (packager)
 * Run `cd android && ./gradlew clean && cd ..`  -->  To delete the old app so that a new one can be built for the emulator
+* Run `nvm alias default 14.21.3`    --> To set the Node default to use
 
 
 ## History
